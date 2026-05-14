@@ -3,19 +3,21 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>MoneyMind — Personal Finance Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<title>MoneyMind Pro — Personal Finance Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
-  --bg:#0a0a0a;--bg2:#111;--bg3:#1a1a1a;--bg4:#222;--border:#2a2a2a;
-  --orange:#ff6b00;--orange-lt:#ff8c3a;--orange-dim:#ff6b0022;
-  --green:#00c471;--green-dim:#00c47122;--red:#ff3b5c;--red-dim:#ff3b5c22;
-  --text:#f0f0f0;--text2:#999;--text3:#555;
-  --font:'Space Grotesk',sans-serif;--mono:'DM Mono',monospace;
-  --radius:12px;--radius-sm:8px;--shadow:0 4px 24px rgba(0,0,0,.5);
-  --shadow-o:0 0 24px rgba(255,107,0,.15);--trans:all .2s ease;
+  --bg:#080b10;--bg2:#0d1117;--bg3:#131920;--bg4:#1a2230;--border:#1e2d3d;
+  --orange:#ff6b00;--orange-lt:#ff8c3a;--orange-dim:#ff6b0018;--orange-glow:0 0 20px rgba(255,107,0,.25);
+  --green:#00e676;--green-dim:#00e67615;--red:#ff1744;--red-dim:#ff174415;
+  --blue:#2979ff;--blue-dim:#2979ff15;--purple:#7c4dff;--yellow:#ffd740;
+  --text:#e8f0fe;--text2:#8899aa;--text3:#445566;
+  --font:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+  --radius:14px;--radius-sm:8px;--radius-xs:6px;
+  --shadow:0 8px 32px rgba(0,0,0,.6);--shadow-o:0 0 40px rgba(255,107,0,.12);
+  --trans:all .2s cubic-bezier(.4,0,.2,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:16px;scroll-behavior:smooth}
@@ -25,160 +27,215 @@ input,select,button,textarea{font-family:var(--font)}
 button{cursor:pointer;border:none;outline:none}
 input,select{outline:none}
 .hidden{display:none!important}
-.screen{min-height:100vh}
-::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
 
-/* ── AUTH SCREEN ── */
-#authScreen{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.auth-bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,107,0,.04)1px,transparent 1px),linear-gradient(90deg,rgba(255,107,0,.04)1px,transparent 1px);background-size:40px 40px;pointer-events:none}
-.auth-bg-grid::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 40%,var(--bg)80%)}
-.auth-container{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:100%;max-width:420px;position:relative;z-index:1;box-shadow:var(--shadow),var(--shadow-o)}
+/* ── AUTH ── */
+#authScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;position:relative;overflow:hidden}
+.auth-bg{position:absolute;inset:0;background:
+  radial-gradient(ellipse 60% 50% at 20% 20%,rgba(255,107,0,.06) 0,transparent 60%),
+  radial-gradient(ellipse 50% 40% at 80% 80%,rgba(41,121,255,.06) 0,transparent 60%),
+  repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,.018) 39px,rgba(255,255,255,.018) 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,.018) 39px,rgba(255,255,255,.018) 40px);
+  pointer-events:none}
+.auth-box{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:100%;max-width:420px;position:relative;z-index:1;box-shadow:var(--shadow),var(--shadow-o)}
 .auth-brand{text-align:center;margin-bottom:2rem}
-.brand-icon{width:60px;height:60px;background:var(--orange);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;margin:0 auto 1rem;box-shadow:0 0 30px rgba(255,107,0,.4)}
-.auth-brand h1{font-size:1.8rem;font-weight:700;letter-spacing:-.5px}
-.auth-brand p{color:var(--text2);font-size:.9rem;margin-top:.3rem}
-.auth-tabs{display:flex;background:var(--bg3);border-radius:var(--radius-sm);padding:4px;margin-bottom:1.5rem}
-.tab-btn{flex:1;padding:.6rem;background:transparent;color:var(--text2);font-weight:500;font-size:.9rem;border-radius:6px;transition:var(--trans)}
-.tab-btn.active{background:var(--orange);color:#fff}
+.brand-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--orange),#ff3b00);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:800;margin:0 auto 1rem;box-shadow:0 0 40px rgba(255,107,0,.5);font-family:var(--mono)}
+.auth-brand h1{font-size:1.9rem;font-weight:800;letter-spacing:-1px}
+.auth-brand h1 span{color:var(--orange)}
+.auth-brand p{color:var(--text2);font-size:.88rem;margin-top:.3rem}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:var(--radius-sm);padding:4px;margin-bottom:1.5rem;gap:4px}
+.tab-btn{flex:1;padding:.6rem;background:transparent;color:var(--text2);font-weight:600;font-size:.88rem;border-radius:6px;transition:var(--trans);letter-spacing:.3px}
+.tab-btn.active{background:var(--orange);color:#fff;box-shadow:0 0 16px rgba(255,107,0,.4)}
 .auth-form{display:flex;flex-direction:column;gap:1rem}
 .input-group{display:flex;flex-direction:column;gap:.4rem}
-.input-group label{font-size:.82rem;color:var(--text2);font-weight:500}
-.input-group input,.input-group select{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.75rem 1rem;color:var(--text);font-size:.95rem;transition:var(--trans);width:100%}
-.input-group input:focus,.input-group select:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim)}
+.input-group label{font-size:.78rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.input-group input,.input-group select,.input-group textarea{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.75rem 1rem;color:var(--text);font-size:.92rem;transition:var(--trans);width:100%}
+.input-group input:focus,.input-group select:focus,.input-group textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim)}
 .input-group select option{background:var(--bg3)}
-.auth-error{color:var(--red);font-size:.82rem;text-align:center;margin-top:-.5rem}
+.auth-error{color:var(--red);font-size:.8rem;text-align:center;margin-top:-.5rem;padding:.5rem;background:var(--red-dim);border-radius:var(--radius-xs);border:1px solid #ff174430}
 
 /* ── BUTTONS ── */
-.btn-primary{background:var(--orange);color:#fff;padding:.8rem 1.5rem;border-radius:var(--radius-sm);font-weight:600;font-size:.95rem;transition:var(--trans);width:100%}
-.btn-primary:hover{background:var(--orange-lt);transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,107,0,.35)}
+.btn-primary{background:linear-gradient(135deg,var(--orange),#e55a00);color:#fff;padding:.8rem 1.5rem;border-radius:var(--radius-sm);font-weight:700;font-size:.92rem;transition:var(--trans);width:100%;letter-spacing:.3px}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,0,.45)}
 .btn-primary:active{transform:translateY(0)}
-.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:.7rem 1.2rem;border-radius:var(--radius-sm);font-weight:500;font-size:.88rem;transition:var(--trans)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:.7rem 1.2rem;border-radius:var(--radius-sm);font-weight:600;font-size:.85rem;transition:var(--trans)}
 .btn-secondary:hover{border-color:var(--orange);color:var(--orange)}
-.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid var(--red);padding:.7rem 1.2rem;border-radius:var(--radius-sm);font-weight:600;font-size:.88rem;transition:var(--trans)}
-.btn-danger:hover{background:var(--red);color:#fff}
-.btn-add{background:var(--orange);color:#fff;padding:.6rem 1.2rem;border-radius:var(--radius-sm);font-weight:600;font-size:.88rem;transition:var(--trans)}
-.btn-add:hover{background:var(--orange-lt);transform:translateY(-1px);box-shadow:0 4px 12px rgba(255,107,0,.3)}
-.btn-icon{background:transparent;color:var(--text2);font-size:1.2rem;padding:.4rem;transition:var(--trans)}
-.btn-icon:hover{color:var(--orange)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid #ff174430;padding:.7rem 1.2rem;border-radius:var(--radius-sm);font-weight:700;font-size:.85rem;transition:var(--trans)}
+.btn-danger:hover{background:var(--red);color:#fff;box-shadow:0 4px 16px rgba(255,23,68,.4)}
+.btn-add{background:linear-gradient(135deg,var(--orange),#e55a00);color:#fff;padding:.6rem 1.2rem;border-radius:var(--radius-sm);font-weight:700;font-size:.85rem;transition:var(--trans)}
+.btn-add:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,107,0,.4)}
+.btn-green{background:var(--green-dim);color:var(--green);border:1px solid #00e67630;padding:.6rem 1.2rem;border-radius:var(--radius-sm);font-weight:700;font-size:.85rem;transition:var(--trans)}
+.btn-green:hover{background:var(--green);color:#000}
+.btn-icon{background:transparent;color:var(--text2);font-size:1rem;padding:.4rem .5rem;border-radius:var(--radius-xs);transition:var(--trans)}
+.btn-icon:hover{color:var(--orange);background:var(--bg4)}
 
 /* ── APP LAYOUT ── */
 #appScreen{display:flex;min-height:100vh}
-.sidebar{width:240px;min-width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto;transition:transform .3s ease}
-.sidebar-brand{display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;padding-left:.5rem}
-.brand-icon-sm{width:36px;height:36px;background:var(--orange);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700}
-.sidebar-brand span{font-weight:700;font-size:1.1rem}
-.sidebar-user{display:flex;align-items:center;gap:.75rem;background:var(--bg3);border-radius:var(--radius-sm);padding:.75rem;margin-bottom:1.5rem}
-.user-avatar{width:36px;height:36px;background:var(--orange-dim);border:2px solid var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--orange);font-size:1rem;flex-shrink:0}
+.sidebar{width:250px;min-width:250px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto;transition:transform .3s ease}
+.sidebar-brand{display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;padding-left:.4rem}
+.brand-icon-sm{width:38px;height:38px;background:linear-gradient(135deg,var(--orange),#e55a00);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;font-family:var(--mono);box-shadow:0 0 20px rgba(255,107,0,.35)}
+.sidebar-brand span{font-weight:800;font-size:1.1rem;letter-spacing:-.3px}
+.sidebar-brand span em{color:var(--orange);font-style:normal}
+.sidebar-user{display:flex;align-items:center;gap:.75rem;background:var(--bg3);border-radius:var(--radius-sm);padding:.75rem;margin-bottom:1.5rem;border:1px solid var(--border)}
+.user-avatar{width:38px;height:38px;background:linear-gradient(135deg,var(--orange-dim),var(--orange-dim));border:2px solid var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--orange);font-size:1.1rem;flex-shrink:0}
 .user-info{overflow:hidden}
-.user-info span{display:block;font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.user-info small{color:var(--text2);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.nav-links{list-style:none;flex:1;display:flex;flex-direction:column;gap:.25rem}
-.nav-link{display:flex;align-items:center;gap:.6rem;padding:.65rem .75rem;border-radius:var(--radius-sm);color:var(--text2);font-size:.9rem;font-weight:500;transition:var(--trans)}
+.user-info span{display:block;font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-info small{color:var(--text2);font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.nav-section-label{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-weight:700;padding:.4rem .5rem .2rem;margin-top:.5rem}
+.nav-links{list-style:none;flex:1;display:flex;flex-direction:column;gap:.2rem}
+.nav-link{display:flex;align-items:center;gap:.65rem;padding:.65rem .75rem;border-radius:var(--radius-sm);color:var(--text2);font-size:.88rem;font-weight:600;transition:var(--trans);letter-spacing:.1px}
 .nav-link:hover{color:var(--text);background:var(--bg3)}
-.nav-link.active{color:var(--orange);background:var(--orange-dim)}
-.nav-icon{font-size:1rem}
-.btn-logout{background:transparent;color:var(--red);border:1px solid #ff3b5c33;border-radius:var(--radius-sm);padding:.65rem;font-size:.85rem;font-weight:600;margin-top:1rem;transition:var(--trans);width:100%}
+.nav-link.active{color:var(--orange);background:var(--orange-dim);border:1px solid var(--orange-dim)}
+.nav-icon{font-size:.95rem;width:18px;text-align:center}
+.nav-badge{background:var(--orange);color:#fff;font-size:.6rem;font-weight:700;padding:.1rem .4rem;border-radius:100px;margin-left:auto;font-family:var(--mono)}
+.btn-logout{background:transparent;color:var(--red);border:1px solid #ff174420;border-radius:var(--radius-sm);padding:.65rem;font-size:.83rem;font-weight:700;margin-top:1rem;transition:var(--trans);width:100%}
 .btn-logout:hover{background:var(--red-dim)}
 .mobile-header{display:none;position:fixed;top:0;left:0;right:0;height:56px;background:var(--bg2);border-bottom:1px solid var(--border);z-index:99;align-items:center;justify-content:space-between;padding:0 1rem}
 .hamburger{background:transparent;color:var(--text);font-size:1.3rem;padding:.3rem}
-.mobile-logo{font-weight:700;font-size:1rem}
-.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99}
-.main-content{margin-left:240px;flex:1;padding:2rem;min-height:100vh;overflow-x:hidden}
+.mobile-logo{font-weight:800;font-size:1rem;letter-spacing:-.3px}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99}
+.main-content{margin-left:250px;flex:1;padding:2rem;min-height:100vh;overflow-x:hidden}
 
 /* ── PAGES ── */
 .page{display:none;animation:fadeIn .25s ease}
 .page.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem}
-.page-header h2{font-size:1.6rem;font-weight:700;letter-spacing:-.5px}
-.header-actions{display:flex;gap:.5rem}
+.page-header h2{font-size:1.65rem;font-weight:800;letter-spacing:-.5px}
+.header-actions{display:flex;gap:.5rem;flex-wrap:wrap}
 
-/* ── STATS GRID ── */
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
-.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;transition:var(--trans)}
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;transition:var(--trans);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
 .stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
-.stat-balance{border-left:3px solid var(--orange)}
-.stat-income{border-left:3px solid var(--green)}
-.stat-expense{border-left:3px solid var(--red)}
-.stat-friends{border-left:3px solid #7b6dff}
-.stat-label{font-size:.78rem;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
-.stat-value{font-size:1.8rem;font-weight:700;font-family:var(--mono);margin:.35rem 0;letter-spacing:-1px}
+.stat-balance::before{background:linear-gradient(90deg,var(--orange),var(--orange-lt))}
+.stat-income::before{background:linear-gradient(90deg,var(--green),#00ff88)}
+.stat-expense::before{background:linear-gradient(90deg,var(--red),#ff6090)}
+.stat-wallet::before{background:linear-gradient(90deg,var(--blue),#80b0ff)}
+.stat-friends::before{background:linear-gradient(90deg,var(--purple),#b47dff)}
+.stat-label{font-size:.72rem;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.stat-value{font-size:1.75rem;font-weight:700;font-family:var(--mono);margin:.35rem 0;letter-spacing:-1px}
 .stat-balance .stat-value{color:var(--orange)}
 .stat-income  .stat-value{color:var(--green)}
 .stat-expense .stat-value{color:var(--red)}
-.stat-sub{font-size:.72rem;color:var(--text3)}
+.stat-wallet  .stat-value{color:var(--blue)}
+.stat-friends .stat-value{color:var(--purple)}
+.stat-sub{font-size:.7rem;color:var(--text3)}
+.stat-icon{position:absolute;top:1rem;right:1rem;font-size:1.5rem;opacity:.3}
 
 /* ── CHARTS ── */
 .charts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.5rem}
 .charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
 .chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
 .chart-card.full-width{grid-column:1/-1}
-.chart-card h3{font-size:.9rem;font-weight:600;color:var(--text2);margin-bottom:1rem}
+.chart-card h3{font-size:.82rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.8px}
 .chart-wrap{position:relative;height:220px}
 .chart-wrap-tall{position:relative;height:300px}
 
 /* ── SECTION CARD ── */
 .section-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
 .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
-.section-header h3{font-size:.95rem;font-weight:600}
-.link-more{font-size:.82rem;color:var(--orange)}
+.section-header h3{font-size:.9rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.link-more{font-size:.8rem;color:var(--orange);font-weight:600}
 .link-more:hover{text-decoration:underline}
 
 /* ── TRANSACTIONS ── */
 .transaction-list{display:flex;flex-direction:column;gap:.5rem}
-.empty-state{text-align:center;color:var(--text3);font-size:.9rem;padding:2rem}
-.txn-item{display:flex;align-items:center;gap:1rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.85rem 1rem;transition:var(--trans)}
-.txn-item:hover{border-color:var(--orange);background:var(--bg4)}
-.txn-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.empty-state{text-align:center;color:var(--text3);font-size:.9rem;padding:3rem;border:1px dashed var(--border);border-radius:var(--radius-sm)}
+.txn-item{display:flex;align-items:center;gap:.85rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.85rem 1rem;transition:var(--trans)}
+.txn-item:hover{border-color:var(--orange-dim);background:var(--bg4)}
+.txn-item.locked-txn{border-left:3px solid var(--orange);position:relative}
+.lock-icon{position:absolute;top:.5rem;right:.5rem;font-size:.65rem;color:var(--orange);opacity:.6}
+.txn-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;font-weight:700}
 .txn-icon.income{background:var(--green-dim);color:var(--green)}
 .txn-icon.expense{background:var(--red-dim);color:var(--red)}
+.txn-icon.wallet{background:var(--blue-dim);color:var(--blue)}
 .txn-body{flex:1;min-width:0}
-.txn-desc{font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.txn-meta{font-size:.72rem;color:var(--text2);margin-top:2px}
-.txn-amount{font-family:var(--mono);font-weight:600;font-size:1rem;flex-shrink:0}
+.txn-desc{font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txn-meta{font-size:.7rem;color:var(--text2);margin-top:2px;display:flex;gap:.5rem;flex-wrap:wrap}
+.txn-amount{font-family:var(--mono);font-weight:700;font-size:.95rem;flex-shrink:0}
 .txn-amount.income{color:var(--green)}
 .txn-amount.expense{color:var(--red)}
-.txn-actions{display:flex;gap:.4rem}
-.txn-btn{background:transparent;color:var(--text3);font-size:.85rem;padding:.3rem .5rem;border-radius:6px;transition:var(--trans)}
-.txn-btn:hover{background:var(--bg4);color:var(--orange)}
-.txn-btn.delete:hover{color:var(--red)}
-.cat-badge{display:inline-flex;align-items:center;padding:.2rem .5rem;border-radius:100px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;background:var(--orange-dim);color:var(--orange);margin-left:.4rem}
+.txn-amount.wallet{color:var(--blue)}
+.txn-actions{display:flex;gap:.3rem}
+.cat-badge{display:inline-flex;align-items:center;padding:.15rem .45rem;border-radius:100px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:var(--orange-dim);color:var(--orange)}
+.cat-badge.wallet-badge{background:var(--blue-dim);color:var(--blue)}
+.cat-badge.friend-badge{background:#7c4dff18;color:var(--purple)}
 
 /* ── FILTERS ── */
 .filters-bar{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}
-.filter-input{flex:2;min-width:200px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.65rem 1rem;color:var(--text);font-size:.9rem;transition:var(--trans)}
+.filter-input{flex:2;min-width:180px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.65rem 1rem;color:var(--text);font-size:.88rem;transition:var(--trans)}
 .filter-input:focus{border-color:var(--orange)}
-.filter-select{flex:1;min-width:140px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.65rem .75rem;color:var(--text);font-size:.85rem;transition:var(--trans)}
+.filter-select{flex:1;min-width:120px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.65rem .75rem;color:var(--text);font-size:.82rem;transition:var(--trans)}
 .filter-select:focus{border-color:var(--orange)}
 .filter-select option{background:var(--bg3)}
+
+/* ── WALLET ── */
+.wallet-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem}
+.wallet-card{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--border);border-radius:16px;padding:1.5rem;position:relative;overflow:hidden;transition:var(--trans)}
+.wallet-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.wallet-card::before{content:'';position:absolute;inset:0;opacity:.04;pointer-events:none;background:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(255,255,255,.5) 8px,rgba(255,255,255,.5) 9px)}
+.wallet-card.main-wallet{border-color:rgba(255,107,0,.3);box-shadow:0 0 30px rgba(255,107,0,.08)}
+.wallet-card.bank-wallet{border-color:rgba(41,121,255,.3);box-shadow:0 0 30px rgba(41,121,255,.08)}
+.wallet-card.savings-wallet{border-color:rgba(0,230,118,.3);box-shadow:0 0 30px rgba(0,230,118,.08)}
+.wallet-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text2);margin-bottom:.5rem}
+.wallet-amount{font-size:2.2rem;font-weight:800;font-family:var(--mono);letter-spacing:-2px;margin-bottom:.5rem}
+.wallet-card.main-wallet .wallet-amount{color:var(--orange)}
+.wallet-card.bank-wallet .wallet-amount{color:var(--blue)}
+.wallet-card.savings-wallet .wallet-amount{color:var(--green)}
+.wallet-sub{font-size:.72rem;color:var(--text3)}
+.wallet-icon{position:absolute;top:1rem;right:1rem;font-size:2rem;opacity:.15}
+.wallet-actions{display:flex;gap:.5rem;margin-top:1rem}
+.wallet-action-btn{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text2);padding:.5rem;border-radius:var(--radius-xs);font-size:.75rem;font-weight:700;transition:var(--trans);cursor:pointer}
+.wallet-action-btn:hover{border-color:var(--orange);color:var(--orange)}
+.wallet-history{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.wallet-history h3{font-size:.82rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.8px}
 
 /* ── FRIENDS ── */
 .friends-summary{display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
 .friend-stat{flex:1;min-width:180px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem}
-.friend-stat.owes-me{border-left:3px solid var(--green)}
-.friend-stat.i-owe{border-left:3px solid var(--red)}
-.fs-label{font-size:.78rem;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
-.fs-val{font-size:1.6rem;font-family:var(--mono);font-weight:700}
+.friend-stat.owes-me{border-top:3px solid var(--green)}
+.friend-stat.i-owe{border-top:3px solid var(--red)}
+.friend-stat.settled{border-top:3px solid var(--blue)}
+.fs-label{font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+.fs-val{font-size:1.7rem;font-family:var(--mono);font-weight:800}
 .friend-stat.owes-me .fs-val{color:var(--green)}
-.friend-stat.i-owe  .fs-val{color:var(--red)}
+.friend-stat.i-owe .fs-val{color:var(--red)}
+.friend-stat.settled .fs-val{color:var(--blue)}
 .friend-list{display:flex;flex-direction:column;gap:.75rem}
-.friend-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem}
-.friend-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.friend-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;transition:var(--trans)}
+.friend-card:hover{border-color:rgba(124,77,255,.4)}
+.friend-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem}
+.friend-card-left{display:flex;align-items:center;gap:.75rem}
+.friend-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7c4dff20,#7c4dff35);border:2px solid #7c4dff40;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--purple);font-size:1rem;flex-shrink:0}
 .friend-name{font-weight:700;font-size:1rem}
-.friend-net{font-family:var(--mono);font-size:1rem;font-weight:700}
-.friend-net.positive{color:var(--green)}
-.friend-net.negative{color:var(--red)}
-.friend-transactions{display:flex;flex-direction:column;gap:.4rem}
-.friend-txn-row{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--text2);padding:.3rem 0;border-bottom:1px solid var(--bg4)}
-.friend-txn-row:last-child{border-bottom:none}
+.friend-contact{font-size:.72rem;color:var(--text2)}
+.friend-net{font-family:var(--mono);font-size:.95rem;font-weight:700;padding:.3rem .75rem;border-radius:100px}
+.friend-net.positive{color:var(--green);background:var(--green-dim)}
+.friend-net.negative{color:var(--red);background:var(--red-dim)}
+.friend-net.zero{color:var(--blue);background:var(--blue-dim)}
+.friend-card-actions{display:flex;gap:.4rem;margin-bottom:.75rem}
+.friend-txn-table{display:flex;flex-direction:column;gap:.3rem}
+.friend-txn-row{display:flex;align-items:center;justify-content:space-between;font-size:.78rem;color:var(--text2);padding:.4rem .5rem;border-radius:var(--radius-xs);background:var(--bg3)}
+.friend-txn-row .fdesc{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:.5rem}
+.friend-settle-btn{background:var(--green-dim);color:var(--green);border:1px solid #00e67630;padding:.25rem .65rem;border-radius:100px;font-size:.7rem;font-weight:700;cursor:pointer;transition:var(--trans)}
+.friend-settle-btn:hover{background:var(--green);color:#000}
+
+/* ── ANALYTICS ── */
+.analytics-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin-bottom:1.5rem}
+.analytic-pill{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;text-align:center}
+.analytic-pill .ap-label{font-size:.65rem;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:.3rem}
+.analytic-pill .ap-val{font-size:1.3rem;font-weight:800;font-family:var(--mono)}
+.analytic-pill .ap-sub{font-size:.65rem;color:var(--text3);margin-top:.2rem}
 
 /* ── SETTINGS ── */
 .settings-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem}
-.settings-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem}
-.settings-card p{color:var(--text2);font-size:.875rem;margin-bottom:1rem;line-height:1.5}
-.settings-card.danger-zone{border-color:var(--red)}
+.settings-card h3{font-size:.95rem;font-weight:800;margin-bottom:.4rem;letter-spacing:-.2px}
+.settings-card p{color:var(--text2);font-size:.83rem;margin-bottom:1rem;line-height:1.6}
+.settings-card.danger-zone{border-color:#ff174420}
 .toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
 .toggle{position:relative;display:inline-block;width:46px;height:24px}
 .toggle input{opacity:0;width:0;height:0}
@@ -194,95 +251,103 @@ input,select{outline:none}
 #pinScreen{display:flex;align-items:center;justify-content:center;background:var(--bg);position:fixed;inset:0;z-index:999}
 .pin-container{text-align:center;padding:2rem}
 .pin-logo{font-size:2.5rem;margin-bottom:1rem}
-.pin-container h2{font-size:1.5rem;font-weight:700}
+.pin-container h2{font-size:1.5rem;font-weight:800}
 .pin-subtitle{color:var(--text2);font-size:.85rem;margin:.4rem 0 1.5rem}
 .pin-dots{display:flex;justify-content:center;gap:.75rem;margin-bottom:1.5rem}
 .pin-dots span{width:14px;height:14px;border:2px solid var(--border);border-radius:50%;transition:var(--trans)}
-.pin-dots span.filled{background:var(--orange);border-color:var(--orange)}
-.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;max-width:260px;margin:0 auto 1rem}
-.pin-btn{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:1.3rem;font-weight:600;padding:1rem;transition:var(--trans)}
+.pin-dots span.filled{background:var(--orange);border-color:var(--orange);box-shadow:0 0 10px rgba(255,107,0,.5)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;max-width:240px;margin:0 auto 1rem}
+.pin-btn{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:1.3rem;font-weight:700;padding:1rem;transition:var(--trans);font-family:var(--mono)}
 .pin-btn:hover{background:var(--bg4);border-color:var(--orange)}
 .pin-btn:active{transform:scale(.95)}
 .pin-ok{color:var(--green);border-color:var(--green)}
 .pin-clear{color:var(--red);border-color:var(--red)}
 .pin-error{color:var(--red);font-size:.82rem}
 
-/* ── MODAL ── */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .2s ease}
-.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:440px;box-shadow:var(--shadow),var(--shadow-o);overflow:hidden}
-.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
-.modal-header h3{font-weight:700}
-.modal-close{background:var(--bg3);color:var(--text2);width:30px;height:30px;border-radius:50%;font-size:.85rem;transition:var(--trans)}
+/* ── MODALS ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .2s ease;backdrop-filter:blur(4px)}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:18px;width:100%;max-width:480px;box-shadow:var(--shadow),var(--shadow-o);overflow:hidden}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);background:var(--bg3)}
+.modal-header h3{font-weight:800;font-size:1.05rem}
+.modal-close{background:var(--bg4);color:var(--text2);width:30px;height:30px;border-radius:50%;font-size:.8rem;transition:var(--trans)}
 .modal-close:hover{background:var(--red-dim);color:var(--red)}
-.modal-body{padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1rem;max-height:70vh;overflow-y:auto}
+.modal-body{padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1rem;max-height:72vh;overflow-y:auto}
 .modal-footer{display:flex;justify-content:flex-end;gap:.75rem;padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--bg3)}
-.type-toggle{display:flex;gap:.5rem}
-.type-btn{flex:1;padding:.65rem;border-radius:var(--radius-sm);font-weight:600;font-size:.88rem;background:var(--bg3);border:1px solid var(--border);color:var(--text2);transition:var(--trans)}
+.type-toggle{display:flex;gap:.4rem}
+.type-btn{flex:1;padding:.65rem;border-radius:var(--radius-sm);font-weight:700;font-size:.85rem;background:var(--bg3);border:1px solid var(--border);color:var(--text2);transition:var(--trans)}
 .type-btn.active.income-btn{background:var(--green-dim);border-color:var(--green);color:var(--green)}
 .type-btn.active.expense-btn{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.type-btn.active.wallet-btn{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+.lock-notice{background:var(--orange-dim);border:1px solid rgba(255,107,0,.2);border-radius:var(--radius-xs);padding:.65rem 1rem;font-size:.78rem;color:var(--orange);display:flex;align-items:center;gap:.5rem}
+.lock-row{display:flex;align-items:center;gap:.5rem}
+.lock-row input[type="checkbox"]{width:16px;height:16px;accent-color:var(--orange);cursor:pointer}
+.lock-row label{font-size:.82rem;color:var(--text2);cursor:pointer;font-weight:600}
+
+/* ── HUGE TXN MODAL (non-deletable) ── */
+.huge-modal{max-width:600px}
+.huge-modal .modal-body{gap:.75rem}
+.huge-badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--orange-dim);border:1px solid rgba(255,107,0,.2);border-radius:100px;padding:.35rem .85rem;font-size:.72rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.25rem}
+.huge-amount-display{font-size:2.5rem;font-weight:800;font-family:var(--mono);color:var(--orange);letter-spacing:-2px;text-align:center;padding:1rem;background:var(--orange-dim);border-radius:var(--radius);border:1px solid rgba(255,107,0,.15)}
+.modal-two-col{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.modal-note{background:var(--bg3);border-radius:var(--radius-xs);padding:.65rem 1rem;font-size:.78rem;color:var(--text2);border-left:3px solid var(--orange)}
+
+/* ── WALLET TRANSFER MODAL ── */
+.transfer-arrow{text-align:center;font-size:1.5rem;color:var(--orange);padding:.25rem}
 
 /* ── TOAST ── */
-.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--border);color:var(--text);padding:.75rem 1.5rem;border-radius:100px;font-size:.88rem;font-weight:500;z-index:9999;animation:toastIn .25s ease;white-space:nowrap;box-shadow:var(--shadow)}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--bg4);border:1px solid var(--border);color:var(--text);padding:.75rem 1.5rem;border-radius:100px;font-size:.85rem;font-weight:600;z-index:9999;animation:toastIn .25s ease;white-space:nowrap;box-shadow:var(--shadow)}
 .toast.success{border-color:var(--green);color:var(--green)}
 .toast.error{border-color:var(--red);color:var(--red)}
+.toast.info{border-color:var(--blue);color:var(--blue)}
 @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 
 /* ── RESPONSIVE ── */
 @media(max-width:768px){
-  .sidebar{transform:translateX(-100%);box-shadow:4px 0 24px rgba(0,0,0,.5)}
+  .sidebar{transform:translateX(-100%);box-shadow:4px 0 32px rgba(0,0,0,.6)}
   .sidebar.open{transform:translateX(0)}
   .sidebar-overlay{display:flex}
   .mobile-header{display:flex}
-  .main-content{margin-left:0;padding:1rem;padding-top:72px}
+  .main-content{margin-left:0;padding:1rem;padding-top:68px}
   .stats-grid{grid-template-columns:1fr 1fr}
   .stat-value{font-size:1.4rem}
   .charts-row{grid-template-columns:1fr}
   .filters-bar{flex-direction:column}
-  .filter-input,.filter-select{width:100%;min-width:unset}
-  .pin-setup{flex-direction:column}
-  .pin-input-field{width:100%}
+  .modal-two-col{grid-template-columns:1fr}
+  .huge-amount-display{font-size:1.8rem}
 }
 @media(max-width:420px){
   .stats-grid{grid-template-columns:1fr}
-  .page-header h2{font-size:1.3rem}
+  .wallet-cards{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
 <!-- PIN LOCK -->
-<div id="pinScreen" class="screen hidden">
+<div id="pinScreen" class="hidden">
   <div class="pin-container">
     <div class="pin-logo">🔐</div>
     <h2>App Locked</h2>
     <p class="pin-subtitle">Enter your 4-digit PIN to continue.</p>
     <div class="pin-dots" id="pinDots"><span></span><span></span><span></span><span></span></div>
     <div class="pin-pad">
-      <button class="pin-btn" onclick="pinInput('1')">1</button>
-      <button class="pin-btn" onclick="pinInput('2')">2</button>
-      <button class="pin-btn" onclick="pinInput('3')">3</button>
-      <button class="pin-btn" onclick="pinInput('4')">4</button>
-      <button class="pin-btn" onclick="pinInput('5')">5</button>
-      <button class="pin-btn" onclick="pinInput('6')">6</button>
-      <button class="pin-btn" onclick="pinInput('7')">7</button>
-      <button class="pin-btn" onclick="pinInput('8')">8</button>
-      <button class="pin-btn" onclick="pinInput('9')">9</button>
-      <button class="pin-btn pin-clear" onclick="pinClear()">⌫</button>
-      <button class="pin-btn" onclick="pinInput('0')">0</button>
-      <button class="pin-btn pin-ok" onclick="pinSubmit()">✓</button>
+      <button class="pin-btn" onclick="pinInput('1')">1</button><button class="pin-btn" onclick="pinInput('2')">2</button><button class="pin-btn" onclick="pinInput('3')">3</button>
+      <button class="pin-btn" onclick="pinInput('4')">4</button><button class="pin-btn" onclick="pinInput('5')">5</button><button class="pin-btn" onclick="pinInput('6')">6</button>
+      <button class="pin-btn" onclick="pinInput('7')">7</button><button class="pin-btn" onclick="pinInput('8')">8</button><button class="pin-btn" onclick="pinInput('9')">9</button>
+      <button class="pin-btn pin-clear" onclick="pinClear()">⌫</button><button class="pin-btn" onclick="pinInput('0')">0</button><button class="pin-btn pin-ok" onclick="pinSubmit()">✓</button>
     </div>
     <p id="pinError" class="pin-error hidden">Incorrect PIN. Try again.</p>
   </div>
 </div>
 
 <!-- AUTH SCREEN -->
-<div id="authScreen" class="screen">
-  <div class="auth-bg-grid"></div>
-  <div class="auth-container">
+<div id="authScreen">
+  <div class="auth-bg"></div>
+  <div class="auth-box">
     <div class="auth-brand">
       <div class="brand-icon">₹</div>
-      <h1>MoneyMind</h1>
-      <p>Your personal finance command center</p>
+      <h1>Money<span>Mind</span> <small style="font-size:.45em;color:var(--orange);font-weight:700;vertical-align:super;background:var(--orange-dim);padding:.1em .3em;border-radius:4px">PRO</small></h1>
+      <p>Your complete personal finance command center</p>
     </div>
     <div class="auth-tabs">
       <button class="tab-btn active" id="loginTab" onclick="switchTab('login')">Login</button>
@@ -305,30 +370,30 @@ input,select{outline:none}
 </div>
 
 <!-- MAIN APP -->
-<div id="appScreen" class="screen hidden">
-  <!-- Sidebar -->
+<div id="appScreen" style="display:none">
   <nav class="sidebar" id="sidebar">
-    <div class="sidebar-brand"><div class="brand-icon-sm">₹</div><span>MoneyMind</span></div>
+    <div class="sidebar-brand"><div class="brand-icon-sm">₹</div><span>Money<em>Mind</em></span></div>
     <div class="sidebar-user">
       <div class="user-avatar" id="userAvatar">U</div>
       <div class="user-info"><span id="userName">User</span><small id="userEmail">email</small></div>
     </div>
     <ul class="nav-links">
-      <li><a href="#" class="nav-link active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span> Dashboard</a></li>
-      <li><a href="#" class="nav-link" onclick="showPage('transactions')"><span class="nav-icon">💸</span> Transactions</a></li>
-      <li><a href="#" class="nav-link" onclick="showPage('friends')"><span class="nav-icon">👥</span> Friends</a></li>
-      <li><a href="#" class="nav-link" onclick="showPage('analytics')"><span class="nav-icon">📈</span> Analytics</a></li>
-      <li><a href="#" class="nav-link" onclick="showPage('cash')"><span class="nav-icon">💰</span> Cash Tracker</a></li>
-      <li><a href="#" class="nav-link" onclick="showPage('shared')"><span class="nav-icon">🔗</span> Shared Access</a></li>
-      <li><a href="#" class="nav-link" onclick="showPage('settings')"><span class="nav-icon">⚙️</span> Settings</a></li>
+      <li class="nav-section-label">Main</li>
+      <li><a href="#" class="nav-link active" onclick="return showPage('dashboard')"><span class="nav-icon">📊</span> Dashboard</a></li>
+      <li><a href="#" class="nav-link" onclick="return showPage('transactions')"><span class="nav-icon">💸</span> Transactions</a></li>
+      <li><a href="#" class="nav-link" onclick="return showPage('wallet')"><span class="nav-icon">👛</span> Cash Wallet</a></li>
+      <li class="nav-section-label">Social</li>
+      <li><a href="#" class="nav-link" onclick="return showPage('friends')"><span class="nav-icon">👥</span> Friends <span class="nav-badge" id="navFriendBadge" style="display:none">0</span></a></li>
+      <li class="nav-section-label">Insights</li>
+      <li><a href="#" class="nav-link" onclick="return showPage('analytics')"><span class="nav-icon">📈</span> Analytics</a></li>
+      <li><a href="#" class="nav-link" onclick="return showPage('settings')"><span class="nav-icon">⚙️</span> Settings</a></li>
     </ul>
     <button class="btn-logout" onclick="logoutUser()">⎋ Logout</button>
   </nav>
-  <!-- Mobile Header -->
   <header class="mobile-header">
     <button class="hamburger" onclick="toggleSidebar()">☰</button>
     <span class="mobile-logo">MoneyMind</span>
-    <button class="btn-icon" onclick="logoutUser()">⎋</button>
+    <button class="btn-icon" onclick="openAddModal()">＋</button>
   </header>
   <div class="sidebar-overlay hidden" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
@@ -336,21 +401,22 @@ input,select{outline:none}
     <!-- DASHBOARD -->
     <div id="dashboardPage" class="page active">
       <div class="page-header">
-        <h2>Dashboard</h2>
+        <h2>Dashboard 📊</h2>
         <button class="btn-add" onclick="openAddModal()">+ Add Transaction</button>
       </div>
       <div class="stats-grid">
-        <div class="stat-card stat-balance"><div class="stat-label">Net Balance</div><div class="stat-value" id="statBalance">₹0</div><div class="stat-sub">Updated just now</div></div>
-        <div class="stat-card stat-income"><div class="stat-label">Total Income</div><div class="stat-value" id="statIncome">₹0</div><div class="stat-sub">All time</div></div>
-        <div class="stat-card stat-expense"><div class="stat-label">Total Expense</div><div class="stat-value" id="statExpense">₹0</div><div class="stat-sub">All time</div></div>
-        <div class="stat-card stat-friends"><div class="stat-label">People Tracked</div><div class="stat-value" id="statFriends">0</div><div class="stat-sub">Contacts</div></div>
+        <div class="stat-card stat-balance"><div class="stat-icon">⚡</div><div class="stat-label">Net Balance</div><div class="stat-value" id="statBalance">₹0</div><div class="stat-sub">Income − Expenses</div></div>
+        <div class="stat-card stat-income"><div class="stat-icon">📥</div><div class="stat-label">Total Income</div><div class="stat-value" id="statIncome">₹0</div><div class="stat-sub">All time</div></div>
+        <div class="stat-card stat-expense"><div class="stat-icon">📤</div><div class="stat-label">Total Expense</div><div class="stat-value" id="statExpense">₹0</div><div class="stat-sub">All time</div></div>
+        <div class="stat-card stat-wallet"><div class="stat-icon">👛</div><div class="stat-label">Cash Wallet</div><div class="stat-value" id="statWallet">₹0</div><div class="stat-sub">Available cash</div></div>
+        <div class="stat-card stat-friends"><div class="stat-icon">👥</div><div class="stat-label">People Tracked</div><div class="stat-value" id="statFriends">0</div><div class="stat-sub">Friends &amp; contacts</div></div>
       </div>
       <div class="charts-row">
         <div class="chart-card"><h3>Income vs Expense</h3><div class="chart-wrap"><canvas id="dashPieChart"></canvas></div></div>
-        <div class="chart-card"><h3>Monthly Overview</h3><div class="chart-wrap"><canvas id="dashBarChart"></canvas></div></div>
+        <div class="chart-card"><h3>Last 6 Months</h3><div class="chart-wrap"><canvas id="dashBarChart"></canvas></div></div>
       </div>
       <div class="section-card">
-        <div class="section-header"><h3>Recent Transactions</h3><a href="#" onclick="showPage('transactions')" class="link-more">View All →</a></div>
+        <div class="section-header"><h3>Recent Transactions</h3><a href="#" onclick="return showPage('transactions')" class="link-more">View All →</a></div>
         <div id="recentTransactions" class="transaction-list"><div class="empty-state">No transactions yet. Add one!</div></div>
       </div>
     </div>
@@ -358,14 +424,14 @@ input,select{outline:none}
     <!-- TRANSACTIONS -->
     <div id="transactionsPage" class="page hidden">
       <div class="page-header">
-        <h2>Transactions</h2>
+        <h2>Transactions 💸</h2>
         <div class="header-actions">
           <button class="btn-secondary" onclick="downloadPDF()">⬇ PDF</button>
           <button class="btn-add" onclick="openAddModal()">+ Add</button>
         </div>
       </div>
       <div class="filters-bar">
-        <input type="text" id="searchInput" class="filter-input" placeholder="🔍 Search..." oninput="filterTransactions()"/>
+        <input type="text" id="searchInput" class="filter-input" placeholder="🔍 Search transactions..." oninput="filterTransactions()"/>
         <select id="filterMonth" class="filter-select" onchange="filterTransactions()"><option value="">All Months</option></select>
         <select id="filterType" class="filter-select" onchange="filterTransactions()">
           <option value="">All Types</option><option value="income">Income</option><option value="expense">Expense</option>
@@ -373,188 +439,238 @@ input,select{outline:none}
         <select id="filterCategory" class="filter-select" onchange="filterTransactions()">
           <option value="">All Categories</option>
           <option>Parents</option><option>Friends</option><option>Savings</option>
-          <option>Investment</option><option>Food</option><option>Transport</option><option>Other</option>
+          <option>Investment</option><option>Food</option><option>Transport</option><option>Salary</option><option>EMI</option><option>Medical</option><option>Shopping</option><option>Utilities</option><option>Wallet</option><option>Other</option>
+        </select>
+        <select id="filterLock" class="filter-select" onchange="filterTransactions()">
+          <option value="">All</option><option value="locked">🔒 Locked</option><option value="unlocked">Unlocked</option>
         </select>
       </div>
-      <div id="transactionList" class="transaction-list"><div class="empty-state">No transactions yet.</div></div>
+      <div id="txnSummaryBar" style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem"></div>
+      <div id="transactionList" class="transaction-list"><div class="empty-state">No transactions found.</div></div>
+    </div>
+
+    <!-- WALLET -->
+    <div id="walletPage" class="page hidden">
+      <div class="page-header">
+        <h2>Cash Wallet 👛</h2>
+        <div class="header-actions">
+          <button class="btn-secondary" onclick="openWalletTransferModal()">⇄ Transfer</button>
+          <button class="btn-add" onclick="openWalletAddModal()">+ Add Cash</button>
+        </div>
+      </div>
+      <div class="wallet-cards">
+        <div class="wallet-card main-wallet">
+          <div class="wallet-icon">💵</div>
+          <div class="wallet-label">Cash in Hand</div>
+          <div class="wallet-amount" id="walletCash">₹0</div>
+          <div class="wallet-sub">Physical cash available</div>
+          <div class="wallet-actions">
+            <button class="wallet-action-btn" onclick="openWalletQuickAdd('cash','in')">+ Add</button>
+            <button class="wallet-action-btn" onclick="openWalletQuickAdd('cash','out')">− Spend</button>
+          </div>
+        </div>
+        <div class="wallet-card bank-wallet">
+          <div class="wallet-icon">🏦</div>
+          <div class="wallet-label">Bank Balance</div>
+          <div class="wallet-amount" id="walletBank">₹0</div>
+          <div class="wallet-sub">Account balance</div>
+          <div class="wallet-actions">
+            <button class="wallet-action-btn" onclick="openWalletQuickAdd('bank','in')">+ Credit</button>
+            <button class="wallet-action-btn" onclick="openWalletQuickAdd('bank','out')">− Debit</button>
+          </div>
+        </div>
+        <div class="wallet-card savings-wallet">
+          <div class="wallet-icon">🪙</div>
+          <div class="wallet-label">Savings Jar</div>
+          <div class="wallet-amount" id="walletSavings">₹0</div>
+          <div class="wallet-sub">Money saved aside</div>
+          <div class="wallet-actions">
+            <button class="wallet-action-btn" onclick="openWalletQuickAdd('savings','in')">+ Save</button>
+            <button class="wallet-action-btn" onclick="openWalletQuickAdd('savings','out')">− Withdraw</button>
+          </div>
+        </div>
+      </div>
+      <div class="wallet-history">
+        <div class="section-header"><h3>Wallet Transactions</h3><span id="walletTotal" style="font-family:var(--mono);font-size:.9rem;color:var(--orange)">Total: ₹0</span></div>
+        <div id="walletTxnList" class="transaction-list"><div class="empty-state">No wallet transactions yet.</div></div>
+      </div>
     </div>
 
     <!-- FRIENDS -->
     <div id="friendsPage" class="page hidden">
-      <div class="page-header"><h2>Friend Tracker</h2><button class="btn-add" onclick="openAddModal()">+ Add</button></div>
-      <div class="friends-summary">
-        <div class="friend-stat owes-me"><span class="fs-label">Owed to Me</span><span class="fs-val" id="totalOwedMe">₹0</span></div>
-        <div class="friend-stat i-owe"><span class="fs-label">I Owe Others</span><span class="fs-val" id="totalIOwe">₹0</span></div>
+      <div class="page-header">
+        <h2>Friend Tracker 👥</h2>
+        <div class="header-actions">
+          <button class="btn-secondary" onclick="openAddFriendModal()">+ Add Friend</button>
+          <button class="btn-add" onclick="openFriendTxnModal()">+ Friend Transaction</button>
+        </div>
       </div>
-      <div id="friendList" class="friend-list"><div class="empty-state">No friend transactions yet.</div></div>
+      <div class="friends-summary">
+        <div class="friend-stat owes-me"><span class="fs-label">Owed to Me</span><span class="fs-val" id="totalOwedMe">₹0</span><span style="font-size:.7rem;color:var(--text3)" id="owedMeCount">0 people</span></div>
+        <div class="friend-stat i-owe"><span class="fs-label">I Owe Others</span><span class="fs-val" id="totalIOwe">₹0</span><span style="font-size:.7rem;color:var(--text3)" id="iOweCount">0 people</span></div>
+        <div class="friend-stat settled"><span class="fs-label">Settled Up</span><span class="fs-val" id="totalSettled">0</span><span style="font-size:.7rem;color:var(--text3)">friends</span></div>
+      </div>
+      <div id="friendList" class="friend-list"><div class="empty-state">No friends added yet. Add a friend to track money!</div></div>
     </div>
 
     <!-- ANALYTICS -->
     <div id="analyticsPage" class="page hidden">
-      <div class="page-header"><h2>Analytics</h2><button class="btn-secondary" onclick="downloadPDF()">⬇ Download Report</button></div>
+      <div class="page-header">
+        <h2>Analytics 📈</h2>
+        <button class="btn-secondary" onclick="downloadPDF()">⬇ Report</button>
+      </div>
+      <div class="analytics-summary" id="analyticsSummary"></div>
       <div class="charts-grid">
-        <div class="chart-card full-width"><h3>Monthly Income vs Expense</h3><div class="chart-wrap-tall"><canvas id="monthlyBarChart"></canvas></div></div>
+        <div class="chart-card full-width"><h3>Monthly Income vs Expense (Last 12 Months)</h3><div class="chart-wrap-tall"><canvas id="monthlyBarChart"></canvas></div></div>
         <div class="chart-card"><h3>Spending by Category</h3><div class="chart-wrap"><canvas id="categoryPieChart"></canvas></div></div>
         <div class="chart-card"><h3>Income vs Expense Split</h3><div class="chart-wrap"><canvas id="splitDonutChart"></canvas></div></div>
+        <div class="chart-card full-width"><h3>Daily Spending — Last 30 Days</h3><div class="chart-wrap"><canvas id="dailyLineChart"></canvas></div></div>
+        <div class="chart-card"><h3>Top Expense Categories</h3><div class="chart-wrap"><canvas id="topCatChart"></canvas></div></div>
+        <div class="chart-card"><h3>Wallet Distribution</h3><div class="chart-wrap"><canvas id="walletPieChart"></canvas></div></div>
       </div>
     </div>
-    <!-- CASH TRACKER -->
-<div id="cashPage" class="page hidden">
-  <div class="page-header">
-    <h2>Cash Transactions</h2>
-    <button class="btn-add" onclick="openCashModal()">+ Add Cash Entry</button>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stat-card stat-income">
-      <div class="stat-label">Total Investment</div>
-      <div class="stat-value" id="cashInvest">₹0</div>
-    </div>
-
-    <div class="stat-card stat-expense">
-      <div class="stat-label">Total Donation</div>
-      <div class="stat-value" id="cashDonate">₹0</div>
-    </div>
-
-    <div class="stat-card stat-balance">
-      <div class="stat-label">Cash Balance</div>
-      <div class="stat-value" id="cashBalance">₹0</div>
-    </div>
-  </div>
-
-  <div class="charts-grid">
-    <div class="chart-card full-width">
-      <h3>Investment Trend</h3>
-      <div class="chart-wrap-tall">
-        <canvas id="investmentTrend"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <h3>Highest Profit</h3>
-      <div class="chart-wrap">
-        <canvas id="profitChart"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <h3>Highest Loss</h3>
-      <div class="chart-wrap">
-        <canvas id="lossChart"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <div class="section-card">
-    <div class="section-header">
-      <h3>All Cash Transactions</h3>
-    </div>
-
-    <div id="cashTransactionList" class="transaction-list"></div>
-  </div>
-</div>
-<!-- SHARED ACCESS -->
-<div id="sharedPage" class="page hidden">
-  <div class="page-header">
-    <h2>Friend Shared Access</h2>
-  </div>
-
-  <div class="section-card">
-    <div class="section-header">
-      <h3>Connected Friends</h3>
-    </div>
-
-    <div id="sharedFriendList" class="friend-list">
-      <div class="empty-state">
-        No shared friends yet.
-      </div>
-    </div>
-  </div>
-</div>
 
     <!-- SETTINGS -->
     <div id="settingsPage" class="page hidden">
-      <div class="page-header"><h2>Settings</h2></div>
+      <div class="page-header"><h2>Settings ⚙️</h2></div>
       <div class="settings-card">
         <h3>🔐 PIN Lock</h3>
         <p>Enable a 4-digit PIN lock every time you open the app.</p>
         <div class="toggle-row">
-          <span>Enable PIN Lock</span>
+          <span style="font-size:.9rem;font-weight:600">Enable PIN Lock</span>
           <label class="toggle"><input type="checkbox" id="pinToggle" onchange="togglePinSetting()"/><span class="slider"></span></label>
         </div>
         <div id="pinSetup" class="pin-setup hidden">
-          <input type="password" id="newPin" maxlength="4" placeholder="Enter 4-digit PIN" class="pin-input-field"/>
+          <input type="password" id="newPin" maxlength="4" placeholder="4-digit PIN" class="pin-input-field"/>
           <button class="btn-primary" style="width:auto;padding:.65rem 1.2rem" onclick="savePin()">Save PIN</button>
           <button class="btn-secondary" onclick="removePin()">Remove</button>
         </div>
       </div>
-      <div class="settings-card danger-zone">
-        <h3>⚠️ Danger Zone</h3>
-        <p>Permanently delete all your transaction data. This cannot be undone.</p>
-        <button class="btn-danger" onclick="clearAllData()">🗑 Delete All Data</button>
+      <div class="settings-card">
+        <h3>🔒 Locked Transactions</h3>
+        <p>Locked transactions cannot be deleted. They are permanently saved and marked with 🔒.</p>
+        <div id="lockedTxnCount" style="font-family:var(--mono);font-size:1.1rem;color:var(--orange);font-weight:700">0 transactions locked</div>
       </div>
       <div class="settings-card">
         <h3>ℹ️ About</h3>
-        <p>MoneyMind v1.0 — Personal Finance Tracker<br/>Built with Chart.js & jsPDF. Data stored locally in your browser.</p>
+        <p>MoneyMind Pro v2.0 — Personal Finance Tracker<br/>Built with Chart.js &amp; jsPDF. Data stored locally in your browser.<br/><strong style="color:var(--orange)">Features:</strong> Non-deletable transactions, Cash Wallet, Friends tracker, Full Analytics.</p>
+      </div>
+      <div class="settings-card danger-zone">
+        <h3>⚠️ Danger Zone</h3>
+        <p>Permanently delete all UNLOCKED transaction data. Locked transactions will be preserved.</p>
+        <button class="btn-danger" onclick="clearAllData()">🗑 Delete Unlocked Data</button>
       </div>
     </div>
   </main>
 </div>
 
-<!-- ADD MODAL -->
-<div id="addModal" class="modal-overlay hidden" onclick="closeModalOutside(event)">
-  <div class="modal">
-    <div class="modal-header"><h3>Add Transaction</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+<!-- ══════════════════════ ADD TRANSACTION MODAL ══════════════════════ -->
+<div id="addModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'addModal',closeModal)">
+  <div class="modal huge-modal">
+    <div class="modal-header">
+      <div>
+        <div class="huge-badge">💸 New Transaction</div>
+        <h3 style="margin-top:.25rem">Add Transaction</h3>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
     <div class="modal-body">
       <div class="type-toggle">
-        <button class="type-btn income-btn active" id="incomeBtn" onclick="setType('income')">+ Income</button>
-        <button class="type-btn expense-btn" id="expenseBtn" onclick="setType('expense')">− Expense</button>
+        <button class="type-btn income-btn active" id="incomeBtn" onclick="setType('income')">↑ Income</button>
+        <button class="type-btn expense-btn" id="expenseBtn" onclick="setType('expense')">↓ Expense</button>
+        <button class="type-btn wallet-btn" id="walletBtn" onclick="setType('wallet')">👛 Wallet</button>
       </div>
-      <div class="input-group"><label>Description</label><input type="text" id="txnDesc" placeholder="e.g. Parents gave money"/></div>
-      <div class="input-group"><label>Amount (₹)</label><input type="number" id="txnAmount" placeholder="0" min="0" step="0.01"/></div>
-      <div class="input-group">
-        <label>Category</label>
-        <select id="txnCategory" onchange="toggleFriendField()">
-          <option>Parents</option><option>Friends</option><option>Savings</option>
-          <option>Investment</option><option>Food</option><option>Transport</option><option>Other</option>
-        </select>
+      <div id="amountDisplay" class="huge-amount-display">₹0</div>
+      <div class="modal-two-col">
+        <div class="input-group">
+          <label>Description *</label>
+          <input type="text" id="txnDesc" placeholder="e.g. Salary, Groceries..."/>
+        </div>
+        <div class="input-group">
+          <label>Amount (₹) *</label>
+          <input type="number" id="txnAmount" placeholder="0.00" min="0" step="0.01" oninput="updateAmountDisplay()"/>
+        </div>
+      </div>
+      <div class="modal-two-col">
+        <div class="input-group">
+          <label>Category *</label>
+          <select id="txnCategory" onchange="toggleFriendField();toggleWalletSubtype()">
+            <option>Parents</option><option>Friends</option><option>Savings</option>
+            <option>Investment</option><option>Food</option><option>Transport</option>
+            <option>Salary</option><option>EMI</option><option>Medical</option>
+            <option>Shopping</option><option>Utilities</option><option>Wallet</option><option>Other</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Date *</label>
+          <input type="date" id="txnDate"/>
+        </div>
       </div>
       <div class="input-group hidden" id="friendNameGroup">
-        <label>Friend's Name</label><input type="text" id="txnFriend" placeholder="e.g. Rahul"/>
+        <label>Friend's Name</label>
+        <input type="text" id="txnFriend" placeholder="e.g. Rahul"/>
       </div>
-      <div class="input-group"><label>Date</label><input type="date" id="txnDate"/></div>
+      <div class="input-group hidden" id="walletSubtypeGroup">
+        <label>Wallet</label>
+        <select id="txnWalletSubtype">
+          <option value="cash">Cash in Hand</option>
+          <option value="bank">Bank Account</option>
+          <option value="savings">Savings Jar</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Note (optional)</label>
+        <textarea id="txnNote" rows="2" placeholder="Additional details..." style="resize:vertical;min-height:60px"></textarea>
+      </div>
+      <div class="lock-row">
+        <input type="checkbox" id="txnLock"/>
+        <label for="txnLock">🔒 Lock this transaction (cannot be deleted)</label>
+      </div>
+      <div class="lock-notice">🔒 Locked transactions are permanently saved and cannot be deleted. Use this for important or large transactions.</div>
       <p id="txnError" class="auth-error hidden"></p>
     </div>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn-primary" style="width:auto;padding:.7rem 1.5rem" id="saveTxnBtn" onclick="saveTransaction()">Save</button>
+      <button class="btn-primary" style="width:auto;padding:.7rem 2rem" id="saveTxnBtn" onclick="saveTransaction()">Save Transaction</button>
     </div>
   </div>
 </div>
 
 <!-- EDIT MODAL -->
-<div id="editModal" class="modal-overlay hidden" onclick="closeEditModalOutside(event)">
+<div id="editModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'editModal',closeEditModal)">
   <div class="modal">
-    <div class="modal-header"><h3>Edit Transaction</h3><button class="modal-close" onclick="closeEditModal()">✕</button></div>
+    <div class="modal-header"><h3>✏️ Edit Transaction</h3><button class="modal-close" onclick="closeEditModal()">✕</button></div>
     <div class="modal-body">
       <div class="type-toggle">
-        <button class="type-btn income-btn active" id="editIncomeBtn" onclick="setEditType('income')">+ Income</button>
-        <button class="type-btn expense-btn" id="editExpenseBtn" onclick="setEditType('expense')">− Expense</button>
+        <button class="type-btn income-btn active" id="editIncomeBtn" onclick="setEditType('income')">↑ Income</button>
+        <button class="type-btn expense-btn" id="editExpenseBtn" onclick="setEditType('expense')">↓ Expense</button>
+        <button class="type-btn wallet-btn" id="editWalletBtn" onclick="setEditType('wallet')">👛 Wallet</button>
       </div>
       <input type="hidden" id="editTxnId"/>
-      <div class="input-group"><label>Description</label><input type="text" id="editDesc"/></div>
-      <div class="input-group"><label>Amount (₹)</label><input type="number" id="editAmount" min="0" step="0.01"/></div>
-      <div class="input-group">
-        <label>Category</label>
-        <select id="editCategory" onchange="toggleEditFriendField()">
-          <option>Parents</option><option>Friends</option><option>Savings</option>
-          <option>Investment</option><option>Food</option><option>Transport</option><option>Other</option>
+      <div class="modal-two-col">
+        <div class="input-group"><label>Description</label><input type="text" id="editDesc"/></div>
+        <div class="input-group"><label>Amount (₹)</label><input type="number" id="editAmount" min="0" step="0.01"/></div>
+      </div>
+      <div class="modal-two-col">
+        <div class="input-group">
+          <label>Category</label>
+          <select id="editCategory" onchange="toggleEditFriendField()">
+            <option>Parents</option><option>Friends</option><option>Savings</option>
+            <option>Investment</option><option>Food</option><option>Transport</option>
+            <option>Salary</option><option>EMI</option><option>Medical</option>
+            <option>Shopping</option><option>Utilities</option><option>Wallet</option><option>Other</option>
+          </select>
+        </div>
+        <div class="input-group"><label>Date</label><input type="date" id="editDate"/></div>
+      </div>
+      <div class="input-group hidden" id="editFriendGroup"><label>Friend's Name</label><input type="text" id="editFriend"/></div>
+      <div class="input-group hidden" id="editWalletGroup">
+        <label>Wallet</label>
+        <select id="editWalletSubtype">
+          <option value="cash">Cash in Hand</option><option value="bank">Bank Account</option><option value="savings">Savings Jar</option>
         </select>
       </div>
-      <div class="input-group hidden" id="editFriendGroup">
-        <label>Friend's Name</label><input type="text" id="editFriend"/>
-      </div>
-      <div class="input-group"><label>Date</label><input type="date" id="editDate"/></div>
+      <div class="input-group"><label>Note</label><textarea id="editNote" rows="2" style="resize:vertical;min-height:55px"></textarea></div>
       <p id="editError" class="auth-error hidden"></p>
     </div>
     <div class="modal-footer">
@@ -563,46 +679,105 @@ input,select{outline:none}
     </div>
   </div>
 </div>
-<!-- CASH MODAL -->
-<div id="cashModal" class="modal-overlay hidden">
+
+<!-- WALLET ADD MODAL -->
+<div id="walletAddModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'walletAddModal',closeWalletAddModal)">
   <div class="modal">
-    <div class="modal-header">
-      <h3>Add Cash Entry</h3>
-      <button class="modal-close" onclick="closeCashModal()">✕</button>
-    </div>
-
+    <div class="modal-header"><h3>👛 Wallet Transaction</h3><button class="modal-close" onclick="closeWalletAddModal()">✕</button></div>
     <div class="modal-body">
-
-      <div class="input-group">
-        <label>Type</label>
-        <select id="cashType">
-          <option>Investment</option>
-          <option>Donation</option>
-          <option>Cash In</option>
-          <option>Cash Out</option>
+      <div class="type-toggle">
+        <button class="type-btn income-btn active" id="walletInBtn" onclick="setWalletDir('in')">+ Add</button>
+        <button class="type-btn expense-btn" id="walletOutBtn" onclick="setWalletDir('out')">− Spend</button>
+      </div>
+      <div class="input-group"><label>Wallet</label>
+        <select id="walletSubtype">
+          <option value="cash">Cash in Hand</option><option value="bank">Bank Account</option><option value="savings">Savings Jar</option>
         </select>
       </div>
-
-      <div class="input-group">
-        <label>Description</label>
-        <input type="text" id="cashDesc">
+      <div class="input-group"><label>Description *</label><input type="text" id="walletDesc" placeholder="e.g. ATM withdrawal"/></div>
+      <div class="input-group"><label>Amount (₹) *</label><input type="number" id="walletAmount" min="0" step="0.01" placeholder="0.00"/></div>
+      <div class="input-group"><label>Date</label><input type="date" id="walletDate"/></div>
+      <div class="lock-row">
+        <input type="checkbox" id="walletLock"/>
+        <label for="walletLock">🔒 Lock this transaction</label>
       </div>
-
-      <div class="input-group">
-        <label>Amount</label>
-        <input type="number" id="cashAmount">
-      </div>
-
-      <div class="input-group">
-        <label>Date</label>
-        <input type="date" id="cashDate">
-      </div>
-
+      <p id="walletError" class="auth-error hidden"></p>
     </div>
-
     <div class="modal-footer">
-      <button class="btn-secondary" onclick="closeCashModal()">Cancel</button>
-      <button class="btn-primary" onclick="saveCashTransaction()">Save</button>
+      <button class="btn-secondary" onclick="closeWalletAddModal()">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:.7rem 1.5rem" onclick="saveWalletTxn()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- WALLET TRANSFER MODAL -->
+<div id="walletTransferModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'walletTransferModal',closeWalletTransferModal)">
+  <div class="modal">
+    <div class="modal-header"><h3>⇄ Wallet Transfer</h3><button class="modal-close" onclick="closeWalletTransferModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="input-group"><label>From Wallet</label>
+        <select id="transferFrom">
+          <option value="cash">Cash in Hand</option><option value="bank">Bank Account</option><option value="savings">Savings Jar</option>
+        </select>
+      </div>
+      <div class="transfer-arrow">↓</div>
+      <div class="input-group"><label>To Wallet</label>
+        <select id="transferTo">
+          <option value="bank">Bank Account</option><option value="cash">Cash in Hand</option><option value="savings">Savings Jar</option>
+        </select>
+      </div>
+      <div class="input-group"><label>Amount (₹) *</label><input type="number" id="transferAmount" min="0" step="0.01" placeholder="0.00"/></div>
+      <div class="input-group"><label>Note</label><input type="text" id="transferNote" placeholder="e.g. Deposited to bank"/></div>
+      <p id="transferError" class="auth-error hidden"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeWalletTransferModal()">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:.7rem 1.5rem" onclick="doWalletTransfer()">Transfer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD FRIEND MODAL -->
+<div id="addFriendModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'addFriendModal',closeAddFriendModal)">
+  <div class="modal">
+    <div class="modal-header"><h3>👤 Add Friend</h3><button class="modal-close" onclick="closeAddFriendModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="input-group"><label>Friend's Name *</label><input type="text" id="newFriendName" placeholder="e.g. Rahul Gupta"/></div>
+      <div class="input-group"><label>Phone (optional)</label><input type="tel" id="newFriendPhone" placeholder="9876543210"/></div>
+      <div class="input-group"><label>Notes</label><input type="text" id="newFriendNote" placeholder="e.g. College friend"/></div>
+      <p id="addFriendError" class="auth-error hidden"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeAddFriendModal()">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:.7rem 1.5rem" onclick="saveFriend()">Add Friend</button>
+    </div>
+  </div>
+</div>
+
+<!-- FRIEND TRANSACTION MODAL -->
+<div id="friendTxnModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'friendTxnModal',closeFriendTxnModal)">
+  <div class="modal">
+    <div class="modal-header"><h3>💸 Friend Transaction</h3><button class="modal-close" onclick="closeFriendTxnModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="type-toggle">
+        <button class="type-btn income-btn active" id="ftInBtn" onclick="setFriendTxnType('income')">They gave me</button>
+        <button class="type-btn expense-btn" id="ftOutBtn" onclick="setFriendTxnType('expense')">I gave them</button>
+      </div>
+      <div class="input-group"><label>Friend *</label>
+        <select id="ftFriend"><option value="">-- Select Friend --</option></select>
+      </div>
+      <div class="input-group"><label>Description *</label><input type="text" id="ftDesc" placeholder="e.g. Lunch split, borrowed..."/></div>
+      <div class="input-group"><label>Amount (₹) *</label><input type="number" id="ftAmount" min="0" step="0.01" placeholder="0.00"/></div>
+      <div class="input-group"><label>Date</label><input type="date" id="ftDate"/></div>
+      <div class="lock-row">
+        <input type="checkbox" id="ftLock"/>
+        <label for="ftLock">🔒 Lock this transaction</label>
+      </div>
+      <p id="ftError" class="auth-error hidden"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeFriendTxnModal()">Cancel</button>
+      <button class="btn-primary" style="width:auto;padding:.7rem 1.5rem" onclick="saveFriendTxn()">Save</button>
     </div>
   </div>
 </div>
@@ -612,38 +787,46 @@ input,select{outline:none}
 
 <script>
 "use strict";
-// ─────────────────────────────────────────────────────────
-// LOCAL STORAGE DATABASE  (replaces Firebase for offline use)
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
+// DATABASE
+// ═══════════════════════════════════════════════════
 const DB = {
   getUsers(){ return JSON.parse(localStorage.getItem("mm_users")||"{}"); },
-  saveUsers(u){ localStorage.setItem("mm_users", JSON.stringify(u)); },
+  saveUsers(u){ localStorage.setItem("mm_users",JSON.stringify(u)); },
   getTransactions(uid){ return JSON.parse(localStorage.getItem("mm_txns_"+uid)||"[]"); },
-  saveTxns(uid, txns){ localStorage.setItem("mm_txns_"+uid, JSON.stringify(txns)); },
+  saveTxns(uid,txns){ localStorage.setItem("mm_txns_"+uid,JSON.stringify(txns)); },
+  getFriends(uid){ return JSON.parse(localStorage.getItem("mm_friends_"+uid)||"[]"); },
+  saveFriends(uid,f){ localStorage.setItem("mm_friends_"+uid,JSON.stringify(f)); },
+  getWallet(uid){ return JSON.parse(localStorage.getItem("mm_wallet_"+uid)||JSON.stringify({cash:0,bank:0,savings:0})); },
+  saveWallet(uid,w){ localStorage.setItem("mm_wallet_"+uid,JSON.stringify(w)); },
   getCurrentUser(){ return JSON.parse(localStorage.getItem("mm_current")||"null"); },
-  setCurrentUser(u){ localStorage.setItem("mm_current", JSON.stringify(u)); },
+  setCurrentUser(u){ localStorage.setItem("mm_current",JSON.stringify(u)); },
   clearCurrentUser(){ localStorage.removeItem("mm_current"); }
 };
 
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 // STATE
-// ─────────────────────────────────────────────────────────
-let currentUser   = null;
+// ═══════════════════════════════════════════════════
+let currentUser = null;
 let allTransactions = [];
-let txnType       = "income";
-let editTxnType   = "income";
-let dashPie, dashBar, monthlyBar, catPie, splitDonut;
+let allFriends = [];
+let walletBalances = {cash:0, bank:0, savings:0};
+let txnType = "income";
+let editTxnType = "income";
+let friendTxnType = "income";
+let walletDir = "in";
+let dashPie, dashBar, monthlyBar, catPie, splitDonut, dailyLine, topCat, walletPie;
 
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 // INIT
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 window.addEventListener("DOMContentLoaded", () => {
   const saved = DB.getCurrentUser();
   if (saved) {
     currentUser = saved;
-    const pin = localStorage.getItem("mm_pin_" + currentUser.uid);
-    if (pin) { showScreen("pinScreen"); }
-    else     { initApp(); }
+    const pin = localStorage.getItem("mm_pin_"+currentUser.uid);
+    if (pin) showScreen("pinScreen");
+    else initApp();
   } else {
     showScreen("authScreen");
   }
@@ -652,6 +835,8 @@ window.addEventListener("DOMContentLoaded", () => {
 function initApp() {
   showScreen("appScreen");
   allTransactions = DB.getTransactions(currentUser.uid);
+  allFriends      = DB.getFriends(currentUser.uid);
+  walletBalances  = DB.getWallet(currentUser.uid);
   document.getElementById("userName").textContent  = currentUser.name || "User";
   document.getElementById("userEmail").textContent = currentUser.email || "";
   document.getElementById("userAvatar").textContent = (currentUser.name||"U").charAt(0).toUpperCase();
@@ -666,27 +851,55 @@ function renderAll() {
   renderDashboard();
   renderTransactionList(allTransactions);
   renderFriendsPage();
+  renderWalletPage();
+  updateLockedCount();
+  updateFriendBadge();
 }
 
-// ─────────────────────────────────────────────────────────
-// SCREEN
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
+// SCREEN & NAV
+// ═══════════════════════════════════════════════════
 function showScreen(id) {
   ["authScreen","appScreen","pinScreen"].forEach(s => {
     const el = document.getElementById(s);
-    if (el) el.classList.add("hidden");
+    if (!el) return;
+    if (s==="appScreen") { el.style.display="none"; el.classList.add("hidden"); }
+    else el.classList.add("hidden");
   });
-  document.getElementById(id).classList.remove("hidden");
+  const target = document.getElementById(id);
+  if (id==="appScreen") { target.style.display="flex"; target.classList.remove("hidden"); }
+  else target.classList.remove("hidden");
 }
 
-// ─────────────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll(".page").forEach(p => { p.classList.remove("active"); p.classList.add("hidden"); });
+  document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
+  const pg = document.getElementById(page+"Page");
+  pg.classList.add("active"); pg.classList.remove("hidden");
+  document.querySelectorAll(".nav-link").forEach(l => {
+    if ((l.getAttribute("onclick")||"").includes("'"+page+"'")) l.classList.add("active");
+  });
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebarOverlay").classList.add("hidden");
+  if (page==="analytics") setTimeout(renderAnalyticsCharts, 80);
+  return false;
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById("sidebar");
+  const ov = document.getElementById("sidebarOverlay");
+  const open = sb.classList.toggle("open");
+  ov.classList.toggle("hidden",!open);
+}
+
+// ═══════════════════════════════════════════════════
 // AUTH
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 function switchTab(tab) {
-  document.getElementById("loginForm").classList.toggle("hidden",  tab!=="login");
-  document.getElementById("signupForm").classList.toggle("hidden", tab!=="signup");
-  document.getElementById("loginTab").classList.toggle("active",   tab==="login");
-  document.getElementById("signupTab").classList.toggle("active",  tab==="signup");
+  document.getElementById("loginForm").classList.toggle("hidden",tab!=="login");
+  document.getElementById("signupForm").classList.toggle("hidden",tab!=="signup");
+  document.getElementById("loginTab").classList.toggle("active",tab==="login");
+  document.getElementById("signupTab").classList.toggle("active",tab==="signup");
 }
 
 function loginUser() {
@@ -696,13 +909,11 @@ function loginUser() {
   err.classList.add("hidden");
   if (!email||!pass){ showErr(err,"Please fill all fields."); return; }
   const users = DB.getUsers();
-  const user  = Object.values(users).find(u => u.email===email);
-  if (!user || user.password!==btoa(pass)){ showErr(err,"Incorrect email or password."); return; }
-  DB.setCurrentUser(user);
-  currentUser = user;
+  const user  = Object.values(users).find(u=>u.email===email);
+  if (!user||user.password!==btoa(pass)){ showErr(err,"Incorrect email or password."); return; }
+  DB.setCurrentUser(user); currentUser=user;
   const pin = localStorage.getItem("mm_pin_"+currentUser.uid);
-  if (pin) { showScreen("pinScreen"); }
-  else     { initApp(); }
+  if (pin) showScreen("pinScreen"); else initApp();
 }
 
 function signupUser() {
@@ -717,74 +928,66 @@ function signupUser() {
   const users = DB.getUsers();
   if (Object.values(users).find(u=>u.email===email)){ showErr(err,"Email already registered."); return; }
   const uid  = "u_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
-  const user = { uid, name, email, password: btoa(pass), createdAt: new Date().toISOString() };
-  users[uid] = user;
-  DB.saveUsers(users);
-  DB.setCurrentUser(user);
-  currentUser = user;
-  initApp();
-  showToast("Welcome, "+name+"!", "success");
+  const user = { uid, name, email, password:btoa(pass), createdAt:new Date().toISOString() };
+  users[uid]=user; DB.saveUsers(users); DB.setCurrentUser(user); currentUser=user;
+  initApp(); showToast("Welcome, "+name+"! 🎉","success");
 }
 
 function logoutUser() {
-  DB.clearCurrentUser();
-  currentUser = null;
-  allTransactions = [];
-  destroyCharts();
-  showScreen("authScreen");
-  document.getElementById("loginEmail").value = "";
-  document.getElementById("loginPassword").value = "";
+  DB.clearCurrentUser(); currentUser=null; allTransactions=[]; allFriends=[]; walletBalances={cash:0,bank:0,savings:0};
+  destroyCharts(); showScreen("authScreen");
+  document.getElementById("loginEmail").value=""; document.getElementById("loginPassword").value="";
 }
 
-// ─────────────────────────────────────────────────────────
-// NAVIGATION
-// ─────────────────────────────────────────────────────────
-function showPage(page) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll(".nav-link").forEach(l => l.classList.remove("active"));
-  document.getElementById(page+"Page").classList.add("active");
-  document.querySelectorAll(".nav-link").forEach(l => {
-    if ((l.getAttribute("onclick")||"").includes("'"+page+"'")) l.classList.add("active");
-  });
-  document.getElementById("sidebar").classList.remove("open");
-  document.getElementById("sidebarOverlay").classList.add("hidden");
-  if (page==="analytics") setTimeout(renderAnalyticsCharts, 60);
-  return false;
-}
-
-function toggleSidebar() {
-  const sb = document.getElementById("sidebar");
-  const ov = document.getElementById("sidebarOverlay");
-  const open = sb.classList.toggle("open");
-  ov.classList.toggle("hidden", !open);
-}
-
-// ─────────────────────────────────────────────────────────
-// ADD TRANSACTION
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
+// ADD TRANSACTION MODAL
+// ═══════════════════════════════════════════════════
 function openAddModal() {
   document.getElementById("addModal").classList.remove("hidden");
-  document.getElementById("txnDesc").value    = "";
-  document.getElementById("txnAmount").value  = "";
-  document.getElementById("txnFriend").value  = "";
-  document.getElementById("txnCategory").value = "Parents";
-  document.getElementById("txnDate").value    = todayStr();
+  document.getElementById("txnDesc").value="";
+  document.getElementById("txnAmount").value="";
+  document.getElementById("txnFriend").value="";
+  document.getElementById("txnNote").value="";
+  document.getElementById("txnCategory").value="Parents";
+  document.getElementById("txnDate").value=todayStr();
   document.getElementById("txnError").classList.add("hidden");
+  document.getElementById("txnLock").checked=false;
   document.getElementById("friendNameGroup").classList.add("hidden");
+  document.getElementById("walletSubtypeGroup").classList.add("hidden");
+  document.getElementById("amountDisplay").textContent="₹0";
   setType("income");
 }
 function closeModal(){ document.getElementById("addModal").classList.add("hidden"); }
-function closeModalOutside(e){ if(e.target.id==="addModal") closeModal(); }
 
 function setType(type) {
-  txnType = type;
-  document.getElementById("incomeBtn").classList.toggle("active",  type==="income");
-  document.getElementById("expenseBtn").classList.toggle("active", type==="expense");
+  txnType=type;
+  ["income","expense","wallet"].forEach(t=>{
+    document.getElementById(t+"Btn").classList.toggle("active",t===type);
+  });
+  document.getElementById("amountDisplay").style.color = type==="income"?"var(--green)":type==="expense"?"var(--red)":"var(--blue)";
+  if (type==="wallet") {
+    document.getElementById("txnCategory").value="Wallet";
+    document.getElementById("walletSubtypeGroup").classList.remove("hidden");
+    document.getElementById("friendNameGroup").classList.add("hidden");
+  } else {
+    document.getElementById("walletSubtypeGroup").classList.add("hidden");
+    document.getElementById("txnCategory").value = type==="income"?"Salary":"Food";
+  }
+}
+
+function updateAmountDisplay() {
+  const v = parseFloat(document.getElementById("txnAmount").value)||0;
+  document.getElementById("amountDisplay").textContent = formatINR(v);
 }
 
 function toggleFriendField() {
-  const cat = document.getElementById("txnCategory").value;
-  document.getElementById("friendNameGroup").classList.toggle("hidden", cat!=="Friends");
+  const cat=document.getElementById("txnCategory").value;
+  document.getElementById("friendNameGroup").classList.toggle("hidden",cat!=="Friends");
+}
+function toggleWalletSubtype() {
+  const cat=document.getElementById("txnCategory").value;
+  document.getElementById("walletSubtypeGroup").classList.toggle("hidden",cat!=="Wallet");
+  if (cat==="Wallet") txnType="wallet";
 }
 
 function saveTransaction() {
@@ -793,57 +996,74 @@ function saveTransaction() {
   const cat    = document.getElementById("txnCategory").value;
   const friend = document.getElementById("txnFriend").value.trim();
   const date   = document.getElementById("txnDate").value;
+  const note   = document.getElementById("txnNote").value.trim();
+  const locked = document.getElementById("txnLock").checked;
+  const walletSub = document.getElementById("txnWalletSubtype").value;
   const err    = document.getElementById("txnError");
   err.classList.add("hidden");
-  if (!desc)           { showErr(err,"Please enter a description."); return; }
-  if (!amount||amount<=0){ showErr(err,"Enter a valid amount."); return; }
-  if (!date)           { showErr(err,"Please select a date."); return; }
+  if (!desc){ showErr(err,"Please enter a description."); return; }
+  if (!amount||amount<=0){ showErr(err,"Enter a valid amount greater than 0."); return; }
+  if (!date){ showErr(err,"Please select a date."); return; }
   if (cat==="Friends"&&!friend){ showErr(err,"Please enter the friend's name."); return; }
+
+  const type = txnType==="wallet"?(walletDir==="out"?"expense":"income"):txnType;
 
   const txn = {
     id:          "t_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
-    description: desc, amount, type: txnType,
+    description: desc, amount, type,
     category:    cat,
     friend:      cat==="Friends"?friend:"",
-    date,
+    date, note,
+    locked,
+    walletSub:   txnType==="wallet"?walletSub:"",
+    txnClass:    txnType,
     createdAt:   new Date().toISOString()
   };
+
+  // If wallet type — update wallet balance
+  if (txnType==="wallet") {
+    const sign = 1; // amount display handles direction by description
+    // handled by explicit add/remove buttons; here treat income=in, expense=out
+    // but for "wallet" class: no balance change here — use wallet page
+  }
+
   allTransactions.unshift(txn);
-  saveTxns();
-  closeModal();
-  renderAll();
-  showToast("Transaction added!", "success");
+  saveTxns(); closeModal(); renderAll();
+  showToast(locked?"🔒 Locked transaction saved!":"Transaction added! ✓","success");
 }
 
-// ─────────────────────────────────────────────────────────
-// EDIT TRANSACTION
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
+// EDIT
+// ═══════════════════════════════════════════════════
 function openEditModal(txnId) {
-  const txn = allTransactions.find(t=>t.id===txnId);
+  const txn=allTransactions.find(t=>t.id===txnId);
   if (!txn) return;
+  if (txn.locked) { showToast("🔒 This transaction is locked and cannot be edited.","error"); return; }
   editTxnType = txn.type;
   document.getElementById("editTxnId").value   = txnId;
   document.getElementById("editDesc").value    = txn.description;
   document.getElementById("editAmount").value  = txn.amount;
-  document.getElementById("editCategory").value = txn.category;
+  document.getElementById("editCategory").value= txn.category;
   document.getElementById("editFriend").value  = txn.friend||"";
   document.getElementById("editDate").value    = txn.date||"";
+  document.getElementById("editNote").value    = txn.note||"";
   document.getElementById("editError").classList.add("hidden");
-  document.getElementById("editIncomeBtn").classList.toggle("active",  txn.type==="income");
-  document.getElementById("editExpenseBtn").classList.toggle("active", txn.type==="expense");
-  document.getElementById("editFriendGroup").classList.toggle("hidden", txn.category!=="Friends");
+  ["income","expense","wallet"].forEach(t=>document.getElementById("edit"+cap(t)+"Btn").classList.toggle("active",t===txn.type||(t==="wallet"&&txn.txnClass==="wallet")));
+  document.getElementById("editFriendGroup").classList.toggle("hidden",txn.category!=="Friends");
+  document.getElementById("editWalletGroup").classList.toggle("hidden",txn.category!=="Wallet");
+  if (txn.walletSub) document.getElementById("editWalletSubtype").value=txn.walletSub;
   document.getElementById("editModal").classList.remove("hidden");
 }
 function closeEditModal(){ document.getElementById("editModal").classList.add("hidden"); }
-function closeEditModalOutside(e){ if(e.target.id==="editModal") closeEditModal(); }
+
 function setEditType(type) {
-  editTxnType = type;
-  document.getElementById("editIncomeBtn").classList.toggle("active",  type==="income");
-  document.getElementById("editExpenseBtn").classList.toggle("active", type==="expense");
+  editTxnType=type;
+  ["income","expense","wallet"].forEach(t=>document.getElementById("edit"+cap(t)+"Btn").classList.toggle("active",t===type));
 }
 function toggleEditFriendField() {
-  const cat = document.getElementById("editCategory").value;
-  document.getElementById("editFriendGroup").classList.toggle("hidden", cat!=="Friends");
+  const cat=document.getElementById("editCategory").value;
+  document.getElementById("editFriendGroup").classList.toggle("hidden",cat!=="Friends");
+  document.getElementById("editWalletGroup").classList.toggle("hidden",cat!=="Wallet");
 }
 function updateTransaction() {
   const id     = document.getElementById("editTxnId").value;
@@ -852,302 +1072,593 @@ function updateTransaction() {
   const cat    = document.getElementById("editCategory").value;
   const friend = document.getElementById("editFriend").value.trim();
   const date   = document.getElementById("editDate").value;
+  const note   = document.getElementById("editNote").value.trim();
   const err    = document.getElementById("editError");
   err.classList.add("hidden");
   if (!desc||!amount||amount<=0||!date){ showErr(err,"Please fill all fields correctly."); return; }
   if (cat==="Friends"&&!friend){ showErr(err,"Please enter friend name."); return; }
-  const idx = allTransactions.findIndex(t=>t.id===id);
+  const idx=allTransactions.findIndex(t=>t.id===id);
   if (idx===-1) return;
-  allTransactions[idx] = { ...allTransactions[idx], description:desc, amount, type:editTxnType, category:cat, friend:cat==="Friends"?friend:"", date };
-  saveTxns();
-  closeEditModal();
-  renderAll();
-  showToast("Transaction updated!", "success");
+  allTransactions[idx]={ ...allTransactions[idx], description:desc, amount, type:editTxnType, category:cat, friend:cat==="Friends"?friend:"", date, note,
+    walletSub:cat==="Wallet"?document.getElementById("editWalletSubtype").value:"" };
+  saveTxns(); closeEditModal(); renderAll(); showToast("Transaction updated!","success");
 }
 
-// ─────────────────────────────────────────────────────────
-// DELETE
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
+// DELETE (respects lock)
+// ═══════════════════════════════════════════════════
 function deleteTransaction(txnId) {
-  if (!confirm("Delete this transaction? This cannot be undone.")) return;
-  allTransactions = allTransactions.filter(t=>t.id!==txnId);
-  saveTxns();
-  renderAll();
-  showToast("Transaction deleted.", "success");
+  const txn=allTransactions.find(t=>t.id===txnId);
+  if (!txn) return;
+  if (txn.locked) { showToast("🔒 This transaction is locked and CANNOT be deleted.","error"); return; }
+  if (!confirm("Delete this transaction?")) return;
+  allTransactions=allTransactions.filter(t=>t.id!==txnId);
+  saveTxns(); renderAll(); showToast("Transaction deleted.","success");
 }
 
-function saveTxns(){ DB.saveTxns(currentUser.uid, allTransactions); }
+function saveTxns(){ DB.saveTxns(currentUser.uid,allTransactions); }
 
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
+// WALLET
+// ═══════════════════════════════════════════════════
+let walletQuickType = "cash";
+let walletQuickDir  = "in";
+
+function openWalletAddModal() {
+  document.getElementById("walletAddModal").classList.remove("hidden");
+  document.getElementById("walletDesc").value="";
+  document.getElementById("walletAmount").value="";
+  document.getElementById("walletDate").value=todayStr();
+  document.getElementById("walletError").classList.add("hidden");
+  document.getElementById("walletLock").checked=false;
+  setWalletDir("in");
+}
+function closeWalletAddModal(){ document.getElementById("walletAddModal").classList.add("hidden"); }
+
+function openWalletQuickAdd(type, dir) {
+  walletQuickType=type; walletQuickDir=dir;
+  document.getElementById("walletSubtype").value=type;
+  openWalletAddModal();
+  setWalletDir(dir);
+}
+
+function setWalletDir(dir) {
+  walletDir=dir;
+  document.getElementById("walletInBtn").classList.toggle("active",dir==="in");
+  document.getElementById("walletOutBtn").classList.toggle("active",dir==="out");
+}
+
+function saveWalletTxn() {
+  const subtype = document.getElementById("walletSubtype").value;
+  const desc    = document.getElementById("walletDesc").value.trim();
+  const amount  = parseFloat(document.getElementById("walletAmount").value);
+  const date    = document.getElementById("walletDate").value;
+  const locked  = document.getElementById("walletLock").checked;
+  const err     = document.getElementById("walletError");
+  err.classList.add("hidden");
+  if (!desc){ showErr(err,"Please enter a description."); return; }
+  if (!amount||amount<=0){ showErr(err,"Enter a valid amount."); return; }
+
+  // Update wallet balance
+  if (walletDir==="in") walletBalances[subtype]+=amount;
+  else {
+    if (walletBalances[subtype]-amount < -999999) { showErr(err,"Insufficient balance."); return; }
+    walletBalances[subtype]-=amount;
+  }
+
+  const txn = {
+    id:          "t_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
+    description: desc, amount,
+    type:        walletDir==="in"?"income":"expense",
+    category:    "Wallet",
+    walletSub:   subtype,
+    txnClass:    "wallet",
+    friend:      "", note:"", date, locked,
+    createdAt:   new Date().toISOString()
+  };
+  allTransactions.unshift(txn);
+  DB.saveWallet(currentUser.uid, walletBalances);
+  saveTxns(); closeWalletAddModal(); renderAll();
+  showToast((locked?"🔒 Locked — ":"")+"Wallet updated! "+(walletDir==="in"?"↑":"↓")+" "+formatINR(amount),"success");
+}
+
+function openWalletTransferModal() {
+  document.getElementById("walletTransferModal").classList.remove("hidden");
+  document.getElementById("transferAmount").value="";
+  document.getElementById("transferNote").value="";
+  document.getElementById("transferError").classList.add("hidden");
+}
+function closeWalletTransferModal(){ document.getElementById("walletTransferModal").classList.add("hidden"); }
+
+function doWalletTransfer() {
+  const from   = document.getElementById("transferFrom").value;
+  const to     = document.getElementById("transferTo").value;
+  const amount = parseFloat(document.getElementById("transferAmount").value);
+  const note   = document.getElementById("transferNote").value.trim();
+  const err    = document.getElementById("transferError");
+  err.classList.add("hidden");
+  if (from===to){ showErr(err,"From and To wallets must be different."); return; }
+  if (!amount||amount<=0){ showErr(err,"Enter a valid amount."); return; }
+  if (walletBalances[from]<amount){ showErr(err,"Insufficient balance in source wallet."); return; }
+  walletBalances[from]-=amount;
+  walletBalances[to]+=amount;
+
+  const walletNames={cash:"Cash in Hand",bank:"Bank Account",savings:"Savings Jar"};
+  const t1={id:"t_"+Date.now()+"a",description:"Transfer to "+walletNames[to]+(note?" — "+note:""),amount,type:"expense",category:"Wallet",walletSub:from,txnClass:"wallet",friend:"",note,date:todayStr(),locked:false,createdAt:new Date().toISOString()};
+  const t2={id:"t_"+Date.now()+"b",description:"Transfer from "+walletNames[from]+(note?" — "+note:""),amount,type:"income",category:"Wallet",walletSub:to,txnClass:"wallet",friend:"",note,date:todayStr(),locked:false,createdAt:new Date().toISOString()};
+  allTransactions.unshift(t1,t2);
+  DB.saveWallet(currentUser.uid, walletBalances);
+  saveTxns(); closeWalletTransferModal(); renderAll();
+  showToast("Transferred "+formatINR(amount)+" → "+walletNames[to],"success");
+}
+
+function renderWalletPage() {
+  const names={cash:"Cash",bank:"Bank",savings:"Savings"};
+  document.getElementById("walletCash").textContent    = formatINR(walletBalances.cash);
+  document.getElementById("walletBank").textContent    = formatINR(walletBalances.bank);
+  document.getElementById("walletSavings").textContent = formatINR(walletBalances.savings);
+  document.getElementById("statWallet").textContent    = formatINR(walletBalances.cash+walletBalances.bank+walletBalances.savings);
+
+  const walletTxns = allTransactions.filter(t=>t.category==="Wallet"||t.txnClass==="wallet");
+  const total = walletTxns.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0) - walletTxns.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+  document.getElementById("walletTotal").textContent="Net: "+formatINR(total);
+
+  const cont=document.getElementById("walletTxnList");
+  if (!walletTxns.length){cont.innerHTML='<div class="empty-state">No wallet transactions yet.</div>';return;}
+  cont.innerHTML = walletTxns.map(t=>{
+    const sub = t.walletSub?`<span class="cat-badge wallet-badge">${{cash:"💵 Cash",bank:"🏦 Bank",savings:"🪙 Savings"}[t.walletSub]||t.walletSub}</span>`:"";
+    const sign = t.type==="income"?"↑":"↓";
+    const lockEl = t.locked?'<span class="lock-icon">🔒</span>':"";
+    const delBtn = t.locked?"":`<button class="btn-icon" onclick="deleteTransaction('${t.id}')" title="Delete">🗑</button>`;
+    return `<div class="txn-item${t.locked?" locked-txn":""}">${lockEl}
+      <div class="txn-icon wallet">${sign}</div>
+      <div class="txn-body">
+        <div class="txn-desc">${esc(t.description)}${sub}</div>
+        <div class="txn-meta">${formatDate(t.date)}</div>
+      </div>
+      <div class="txn-amount ${t.type}">${t.type==="income"?"+":"−"}${formatINR(t.amount)}</div>
+      <div class="txn-actions">${delBtn}</div>
+    </div>`;
+  }).join("");
+}
+
+// ═══════════════════════════════════════════════════
+// FRIENDS
+// ═══════════════════════════════════════════════════
+function openAddFriendModal() {
+  document.getElementById("addFriendModal").classList.remove("hidden");
+  document.getElementById("newFriendName").value="";
+  document.getElementById("newFriendPhone").value="";
+  document.getElementById("newFriendNote").value="";
+  document.getElementById("addFriendError").classList.add("hidden");
+}
+function closeAddFriendModal(){ document.getElementById("addFriendModal").classList.add("hidden"); }
+
+function saveFriend() {
+  const name  = document.getElementById("newFriendName").value.trim();
+  const phone = document.getElementById("newFriendPhone").value.trim();
+  const note  = document.getElementById("newFriendNote").value.trim();
+  const err   = document.getElementById("addFriendError");
+  err.classList.add("hidden");
+  if (!name){ showErr(err,"Please enter a name."); return; }
+  if (allFriends.find(f=>f.name.toLowerCase()===name.toLowerCase())){ showErr(err,"Friend already exists."); return; }
+  allFriends.push({ id:"f_"+Date.now(), name, phone, note, addedAt:new Date().toISOString() });
+  DB.saveFriends(currentUser.uid, allFriends);
+  closeAddFriendModal(); renderFriendsPage(); populateFriendSelects();
+  showToast("Friend added: "+name+" 👤","success");
+}
+
+function deleteFriend(fid) {
+  if (!confirm("Remove this friend? Their transactions will remain.")) return;
+  allFriends=allFriends.filter(f=>f.id!==fid);
+  DB.saveFriends(currentUser.uid, allFriends);
+  renderFriendsPage(); populateFriendSelects();
+  showToast("Friend removed.","success");
+}
+
+function openFriendTxnModal(prefillName) {
+  populateFriendSelects();
+  document.getElementById("friendTxnModal").classList.remove("hidden");
+  document.getElementById("ftDesc").value="";
+  document.getElementById("ftAmount").value="";
+  document.getElementById("ftDate").value=todayStr();
+  document.getElementById("ftError").classList.add("hidden");
+  document.getElementById("ftLock").checked=false;
+  if (prefillName) document.getElementById("ftFriend").value=prefillName;
+  setFriendTxnType("income");
+}
+function closeFriendTxnModal(){ document.getElementById("friendTxnModal").classList.add("hidden"); }
+
+function setFriendTxnType(t) {
+  friendTxnType=t;
+  document.getElementById("ftInBtn").classList.toggle("active",t==="income");
+  document.getElementById("ftOutBtn").classList.toggle("active",t==="expense");
+}
+
+function saveFriendTxn() {
+  const friendName = document.getElementById("ftFriend").value.trim();
+  const desc       = document.getElementById("ftDesc").value.trim();
+  const amount     = parseFloat(document.getElementById("ftAmount").value);
+  const date       = document.getElementById("ftDate").value;
+  const locked     = document.getElementById("ftLock").checked;
+  const err        = document.getElementById("ftError");
+  err.classList.add("hidden");
+  if (!friendName){ showErr(err,"Please select a friend."); return; }
+  if (!desc){ showErr(err,"Please enter a description."); return; }
+  if (!amount||amount<=0){ showErr(err,"Enter a valid amount."); return; }
+
+  const txn = {
+    id:          "t_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
+    description: desc, amount,
+    type:        friendTxnType,
+    category:    "Friends",
+    friend:      friendName,
+    txnClass:    "friends",
+    walletSub:   "",
+    date, note:"", locked,
+    createdAt:   new Date().toISOString()
+  };
+  allTransactions.unshift(txn);
+  saveTxns(); closeFriendTxnModal(); renderAll();
+  showToast((locked?"🔒 ":"")+"Friend transaction saved!","success");
+}
+
+function settleFriend(friendName) {
+  if (!confirm("Mark all transactions with "+friendName+" as settled? This adds a settlement record.")) return;
+  const friendTxns = allTransactions.filter(t=>t.category==="Friends"&&t.friend===friendName&&!t.settled);
+  const net = friendTxns.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0) -
+              friendTxns.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+  if (net===0){ showToast("Already settled!","info"); return; }
+  // Mark existing as settled
+  allTransactions = allTransactions.map(t=>(t.category==="Friends"&&t.friend===friendName)?{...t,settled:true}:t);
+  // Add settlement record
+  const settleType = net>0?"expense":"income"; // if they owed me, I receive/mark off
+  const settleTxn  = {
+    id:"t_"+Date.now()+"_s",description:"Settlement with "+friendName,amount:Math.abs(net),
+    type:settleType,category:"Friends",friend:friendName,txnClass:"friends",
+    walletSub:"",date:todayStr(),note:"Auto-settlement",locked:false,settled:true,createdAt:new Date().toISOString()
+  };
+  allTransactions.unshift(settleTxn);
+  saveTxns(); renderFriendsPage();
+  showToast("Settled with "+friendName+"! "+formatINR(Math.abs(net))+" recorded.","success");
+}
+
+function populateFriendSelects() {
+  const opts = allFriends.map(f=>`<option value="${esc(f.name)}">${esc(f.name)}</option>`).join("");
+  ["ftFriend"].forEach(id=>{
+    const el=document.getElementById(id);
+    if (el) el.innerHTML=`<option value="">-- Select Friend --</option>`+opts;
+  });
+  // Also populate txnFriend datalist if needed
+}
+
+function renderFriendsPage() {
+  // Build map from transactions
+  const friendTxns = allTransactions.filter(t=>t.category==="Friends"&&t.friend&&!t.settled);
+  const map = {};
+  // Include known friends even with 0 balance
+  allFriends.forEach(f=>{ if (!map[f.name]) map[f.name]={income:0,expense:0,txns:[],info:f}; });
+  friendTxns.forEach(t=>{
+    const n=t.friend.trim();
+    if (!map[n]) map[n]={income:0,expense:0,txns:[],info:null};
+    map[n][t.type]+=t.amount;
+    map[n].txns.push(t);
+  });
+
+  let owedMe=0,iOwe=0,settled=0;
+  let owedMeCount=0,iOweCount=0;
+  const cards=Object.entries(map).map(([name,data])=>{
+    const net=data.income-data.expense;
+    if (Math.abs(net)<0.01) settled++;
+    else if (net>0){ owedMe+=net; owedMeCount++; }
+    else { iOwe+=Math.abs(net); iOweCount++; }
+    const cls=net>0.01?"positive":net<-0.01?"negative":"zero";
+    const label=net>0.01?`owes you ${formatINR(net)}`:net<-0.01?`you owe ${formatINR(Math.abs(net))}`:"Settled ✓";
+    const rows=data.txns.slice(0,5).map(t=>`
+      <div class="friend-txn-row">
+        <span class="fdesc">${esc(t.description)}</span>
+        <span style="font-size:.7rem;color:var(--text3)">${formatDate(t.date)}</span>
+        <span style="font-family:var(--mono);font-weight:700;color:${t.type==="income"?"var(--green)":"var(--red)"};margin-left:.5rem">${t.type==="income"?"+":"−"}${formatINR(t.amount)}</span>
+        ${!t.locked?`<button class="txn-btn delete" onclick="deleteTransaction('${t.id}')" style="padding:.15rem .4rem;font-size:.75rem" title="Delete">✕</button>`:`<span style="color:var(--orange);font-size:.7rem">🔒</span>`}
+      </div>`).join("");
+    const info=data.info;
+    const phone=info?.phone?`<span style="color:var(--text3)">📞 ${esc(info.phone)}</span>`:"";
+    const deleteBtn=info?`<button class="btn-icon" onclick="deleteFriend('${info.id}')" title="Remove friend" style="color:var(--red)">✕</button>`:"";
+    return `<div class="friend-card">
+      <div class="friend-card-header">
+        <div class="friend-card-left">
+          <div class="friend-avatar">${name.charAt(0).toUpperCase()}</div>
+          <div><div class="friend-name">${esc(name)}</div><div class="friend-contact">${phone}</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span class="friend-net ${cls}">${label}</span>${deleteBtn}
+        </div>
+      </div>
+      <div class="friend-card-actions">
+        <button class="btn-secondary" style="padding:.4rem .9rem;font-size:.75rem" onclick="openFriendTxnModal('${esc(name)}')">+ Transaction</button>
+        ${Math.abs(net)>0.01?`<button class="friend-settle-btn" onclick="settleFriend('${esc(name)}')">Settle Up</button>`:""}
+      </div>
+      ${rows?`<div class="friend-txn-table">${rows}</div>`:""}
+    </div>`;
+  });
+
+  document.getElementById("totalOwedMe").textContent=formatINR(owedMe);
+  document.getElementById("totalIOwe").textContent=formatINR(iOwe);
+  document.getElementById("totalSettled").textContent=settled;
+  document.getElementById("owedMeCount").textContent=owedMeCount+" people";
+  document.getElementById("iOweCount").textContent=iOweCount+" people";
+  document.getElementById("friendList").innerHTML=cards.length?cards.join(""):'<div class="empty-state">No friends yet. Click "+ Add Friend" to get started!</div>';
+  updateFriendBadge();
+}
+
+function updateFriendBadge() {
+  const friendTxns=allTransactions.filter(t=>t.category==="Friends"&&t.friend&&!t.settled);
+  const pending=new Set(friendTxns.filter(t=>{
+    const n=t.friend;
+    const inc=friendTxns.filter(x=>x.friend===n&&x.type==="income").reduce((s,x)=>s+x.amount,0);
+    const exp=friendTxns.filter(x=>x.friend===n&&x.type==="expense").reduce((s,x)=>s+x.amount,0);
+    return Math.abs(inc-exp)>0.01;
+  }).map(t=>t.friend)).size;
+  const badge=document.getElementById("navFriendBadge");
+  badge.textContent=pending; badge.style.display=pending>0?"":"none";
+}
+
+// ═══════════════════════════════════════════════════
 // DASHBOARD
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 function renderDashboard() {
   const income  = sum("income");
   const expense = sum("expense");
-  const balance = income - expense;
+  const balance = income-expense;
   const friends = new Set(allTransactions.filter(t=>t.category==="Friends"&&t.friend).map(t=>t.friend));
   document.getElementById("statBalance").textContent  = formatINR(balance);
   document.getElementById("statIncome").textContent   = formatINR(income);
   document.getElementById("statExpense").textContent  = formatINR(expense);
-  document.getElementById("statFriends").textContent  = friends.size;
-  renderRecentTransactions();
-  renderDashCharts(income, expense);
-}
+  document.getElementById("statFriends").textContent  = friends.size+allFriends.filter(f=>!friends.has(f.name)).length;
 
-function renderRecentTransactions() {
-  const cont = document.getElementById("recentTransactions");
-  const recent = allTransactions.slice(0,5);
-  cont.innerHTML = recent.length ? recent.map(t=>txnHTML(t,false)).join("") : '<div class="empty-state">No transactions yet. Add one!</div>';
-}
+  // Recent
+  const recent=allTransactions.slice(0,6);
+  const rc=document.getElementById("recentTransactions");
+  rc.innerHTML=recent.length?recent.map(t=>txnHTML(t,true)).join(""):'<div class="empty-state">No transactions yet. Add one!</div>';
 
-function renderDashCharts(income, expense) {
-  // Pie
-  const pCtx = document.getElementById("dashPieChart").getContext("2d");
+  // Charts
+  const income2=sum("income")||0.001, expense2=sum("expense")||0.001;
+  const pCtx=document.getElementById("dashPieChart").getContext("2d");
   if (dashPie) dashPie.destroy();
-  dashPie = new Chart(pCtx, {
+  dashPie=new Chart(pCtx,{
     type:"doughnut",
-    data:{ labels:["Income","Expense"], datasets:[{ data:[income||0.001,expense||0.001], backgroundColor:["#00c471","#ff3b5c"], borderWidth:0, hoverOffset:6 }] },
-    options:{ plugins:{legend:{labels:{color:"#999",font:{size:11}}}}, cutout:"65%", maintainAspectRatio:false }
+    data:{labels:["Income","Expense"],datasets:[{data:[income2,expense2],backgroundColor:["#00e676","#ff1744"],borderWidth:0,hoverOffset:6}]},
+    options:{plugins:{legend:{labels:{color:"#8899aa",font:{size:11,family:"Syne"}}}},cutout:"65%",maintainAspectRatio:false}
   });
-  // Bar
-  const months = last6Months();
-  const bCtx = document.getElementById("dashBarChart").getContext("2d");
+  const months=last6Months();
+  const bCtx=document.getElementById("dashBarChart").getContext("2d");
   if (dashBar) dashBar.destroy();
-  dashBar = new Chart(bCtx, {
+  dashBar=new Chart(bCtx,{
     type:"bar",
-    data:{ labels:months.map(m=>m.label),
-      datasets:[
-        { label:"Income",  data:months.map(m=>monthSum(m,"income")),  backgroundColor:"#00c471aa", borderRadius:4 },
-        { label:"Expense", data:months.map(m=>monthSum(m,"expense")), backgroundColor:"#ff3b5caa", borderRadius:4 }
-      ]
-    },
-    options:{ plugins:{legend:{labels:{color:"#999",font:{size:10}}}},
-      scales:{ x:{ticks:{color:"#555",font:{size:10}},grid:{color:"#1c1c1c"}},
-               y:{ticks:{color:"#555",font:{size:10},callback:v=>"₹"+v},grid:{color:"#1c1c1c"}} },
-      maintainAspectRatio:false }
+    data:{labels:months.map(m=>m.label),datasets:[
+      {label:"Income",data:months.map(m=>monthSum(m,"income")),backgroundColor:"#00e67699",borderRadius:5},
+      {label:"Expense",data:months.map(m=>monthSum(m,"expense")),backgroundColor:"#ff174499",borderRadius:5}
+    ]},
+    options:{plugins:{legend:{labels:{color:"#8899aa",font:{size:10}}}},
+      scales:{x:{ticks:{color:"#445566",font:{size:10}},grid:{color:"#1a2230"}},
+              y:{ticks:{color:"#445566",font:{size:10},callback:v=>"₹"+v},grid:{color:"#1a2230"}}},
+      maintainAspectRatio:false}
   });
 }
 
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 // TRANSACTION LIST & FILTER
-// ─────────────────────────────────────────────────────────
-function renderTransactionList(txns) {
-  const cont = document.getElementById("transactionList");
-  cont.innerHTML = txns.length ? txns.map(t=>txnHTML(t,true)).join("") : '<div class="empty-state">No transactions found.</div>';
-}
-
+// ═══════════════════════════════════════════════════
 function txnHTML(t, showActions) {
-  const icon  = t.type==="income"?"↑":"↓";
+  const isWallet = t.txnClass==="wallet"||t.category==="Wallet";
+  const icon  = isWallet?"👛":(t.type==="income"?"↑":"↓");
   const sign  = t.type==="income"?"+":"−";
-  const friend = t.friend ? ` · ${esc(t.friend)}` : "";
-  return `
-  <div class="txn-item">
-    <div class="txn-icon ${t.type}">${icon}</div>
+  const iconCls = isWallet?"wallet":t.type;
+  const amtCls  = isWallet?"wallet":t.type;
+  const friend  = t.friend?` · <span style="color:var(--purple)">${esc(t.friend)}</span>`:"";
+  const walletBadge = t.walletSub?`<span class="cat-badge wallet-badge">${{cash:"💵",bank:"🏦",savings:"🪙"}[t.walletSub]||""} ${t.walletSub}</span>`:"";
+  const lockEl  = t.locked?'<span class="lock-icon">🔒</span>':"";
+  const editBtn = !t.locked?`<button class="btn-icon" onclick="openEditModal('${t.id}')" title="Edit">✏️</button>`:`<button class="btn-icon" style="cursor:not-allowed;opacity:.3" title="Locked">✏️</button>`;
+  const delBtn  = !t.locked?`<button class="btn-icon" onclick="deleteTransaction('${t.id}')" title="Delete">🗑</button>`:`<button class="btn-icon" style="cursor:not-allowed;opacity:.3" title="Locked">🔒</button>`;
+  const note    = t.note?`<span title="${esc(t.note)}">📝</span>`:"";
+  const catBadge= t.category==="Friends"?`<span class="cat-badge friend-badge">👥 ${esc(t.category)}</span>`:`<span class="cat-badge">${esc(t.category)}</span>`;
+  return `<div class="txn-item${t.locked?" locked-txn":""}">${lockEl}
+    <div class="txn-icon ${iconCls}">${icon}</div>
     <div class="txn-body">
-      <div class="txn-desc">${esc(t.description)}<span class="cat-badge">${esc(t.category)}</span></div>
-      <div class="txn-meta">${formatDate(t.date)}${friend}</div>
+      <div class="txn-desc">${esc(t.description)}${catBadge}${walletBadge}</div>
+      <div class="txn-meta">${formatDate(t.date)}${friend} ${note}</div>
     </div>
-    <div class="txn-amount ${t.type}">${sign}${formatINR(t.amount)}</div>
-    ${showActions?`<div class="txn-actions">
-      <button class="txn-btn" onclick="openEditModal('${t.id}')">✏️</button>
-      <button class="txn-btn delete" onclick="deleteTransaction('${t.id}')">🗑</button>
-    </div>`:""}
+    <div class="txn-amount ${amtCls}">${sign}${formatINR(t.amount)}</div>
+    ${showActions?`<div class="txn-actions">${editBtn}${delBtn}</div>`:""}
   </div>`;
 }
 
+function renderTransactionList(txns) {
+  const cont=document.getElementById("transactionList");
+  // Summary bar
+  const inc=txns.filter(t=>t.type==="income").reduce((s,t)=>s+t.amount,0);
+  const exp=txns.filter(t=>t.type==="expense").reduce((s,t)=>s+t.amount,0);
+  const sb=document.getElementById("txnSummaryBar");
+  if (txns.length){
+    sb.innerHTML=`
+      <span style="background:var(--green-dim);color:var(--green);border:1px solid #00e67630;padding:.35rem .85rem;border-radius:100px;font-size:.78rem;font-weight:700;font-family:var(--mono)">↑ ${formatINR(inc)}</span>
+      <span style="background:var(--red-dim);color:var(--red);border:1px solid #ff174430;padding:.35rem .85rem;border-radius:100px;font-size:.78rem;font-weight:700;font-family:var(--mono)">↓ ${formatINR(exp)}</span>
+      <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,107,0,.2);padding:.35rem .85rem;border-radius:100px;font-size:.78rem;font-weight:700;font-family:var(--mono)">Net: ${formatINR(inc-exp)}</span>
+      <span style="color:var(--text3);font-size:.78rem">${txns.length} transaction${txns.length!==1?"s":""}</span>`;
+  } else sb.innerHTML="";
+  cont.innerHTML=txns.length?txns.map(t=>txnHTML(t,true)).join(""):'<div class="empty-state">No transactions found.</div>';
+}
+
 function populateMonthFilter() {
-  const sel = document.getElementById("filterMonth");
-  sel.innerHTML = '<option value="">All Months</option>' +
-    last12Months().map(m=>`<option value="${m.key}">${m.label}</option>`).join("");
+  const sel=document.getElementById("filterMonth");
+  sel.innerHTML='<option value="">All Months</option>'+last12Months().map(m=>`<option value="${m.key}">${m.label}</option>`).join("");
 }
 
 function filterTransactions() {
-  const search = document.getElementById("searchInput").value.toLowerCase();
-  const month  = document.getElementById("filterMonth").value;
-  const type   = document.getElementById("filterType").value;
-  const cat    = document.getElementById("filterCategory").value;
-  const filtered = allTransactions.filter(t => {
-    const ms = !search || t.description.toLowerCase().includes(search)||(t.friend||"").toLowerCase().includes(search);
-    const mm = !month  || (t.date&&t.date.startsWith(month));
-    const mt = !type   || t.type===type;
-    const mc = !cat    || t.category===cat;
-    return ms&&mm&&mt&&mc;
+  const search=document.getElementById("searchInput").value.toLowerCase();
+  const month =document.getElementById("filterMonth").value;
+  const type  =document.getElementById("filterType").value;
+  const cat   =document.getElementById("filterCategory").value;
+  const lock  =document.getElementById("filterLock").value;
+  const filtered=allTransactions.filter(t=>{
+    const ms=!search||(t.description||"").toLowerCase().includes(search)||(t.friend||"").toLowerCase().includes(search)||(t.note||"").toLowerCase().includes(search);
+    const mm=!month||(t.date&&t.date.startsWith(month));
+    const mt=!type||t.type===type;
+    const mc=!cat||t.category===cat;
+    const ml=!lock||(lock==="locked"?t.locked:!t.locked);
+    return ms&&mm&&mt&&mc&&ml;
   });
   renderTransactionList(filtered);
 }
 
-// ─────────────────────────────────────────────────────────
-// FRIENDS PAGE
-// ─────────────────────────────────────────────────────────
-function renderFriendsPage() {
-  const friendTxns = allTransactions.filter(t=>t.category==="Friends"&&t.friend);
-  const map = {};
-  friendTxns.forEach(t=>{
-    const n = t.friend.trim();
-    if (!map[n]) map[n]={income:0,expense:0,txns:[]};
-    map[n][t.type]+=t.amount;
-    map[n].txns.push(t);
-  });
-  let owedMe=0, iOwe=0;
-  const cards = Object.entries(map).map(([name,data])=>{
-    const net = data.income - data.expense;
-    if (net>0) owedMe+=net; else iOwe+=Math.abs(net);
-    const cls   = net>=0?"positive":"negative";
-    const label = net>0?`owes you ${formatINR(net)}`:net<0?`you owe ${formatINR(Math.abs(net))}`:"settled";
-    const rows  = data.txns.slice(0,6).map(t=>`
-      <div class="friend-txn-row">
-        <span>${esc(t.description)}</span>
-        <span style="color:${t.type==="income"?"var(--green)":"var(--red)"}">${t.type==="income"?"+":"−"}${formatINR(t.amount)}</span>
-      </div>`).join("");
-    return `<div class="friend-card">
-      <div class="friend-card-header"><span class="friend-name">👤 ${esc(name)}</span><span class="friend-net ${cls}">${label}</span></div>
-      <div class="friend-transactions">${rows}</div>
-    </div>`;
-  });
-  document.getElementById("totalOwedMe").textContent = formatINR(owedMe);
-  document.getElementById("totalIOwe").textContent   = formatINR(iOwe);
-  document.getElementById("friendList").innerHTML = cards.length ? cards.join("") : '<div class="empty-state">No friend transactions. Add one with category "Friends".</div>';
-}
-
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 // ANALYTICS
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 function renderAnalyticsCharts() {
-  const months = last6Months();
-  // Monthly bar
-  const mbCtx = document.getElementById("monthlyBarChart").getContext("2d");
+  // Summary pills
+  const income=sum("income"), expense=sum("expense"), balance=income-expense;
+  const txnCount=allTransactions.length;
+  const avgExpense=txnCount?expense/txnCount:0;
+  const lockedCount=allTransactions.filter(t=>t.locked).length;
+  const thisMo=new Date().toISOString().slice(0,7);
+  const moInc=allTransactions.filter(t=>t.type==="income"&&(t.date||"").startsWith(thisMo)).reduce((s,t)=>s+t.amount,0);
+  const moExp=allTransactions.filter(t=>t.type==="expense"&&(t.date||"").startsWith(thisMo)).reduce((s,t)=>s+t.amount,0);
+  const savingsRate=income>0?((income-expense)/income*100):0;
+
+  document.getElementById("analyticsSummary").innerHTML=[
+    {label:"Savings Rate",val:savingsRate.toFixed(1)+"%",sub:"Income saved",col:"var(--green)"},
+    {label:"This Month In",val:formatINR(moInc),sub:"Income",col:"var(--green)"},
+    {label:"This Month Out",val:formatINR(moExp),sub:"Expenses",col:"var(--red)"},
+    {label:"Avg Transaction",val:formatINR(avgExpense),sub:"Per transaction",col:"var(--orange)"},
+    {label:"Locked Txns",val:lockedCount,sub:"Cannot delete",col:"var(--orange)"},
+    {label:"Total Txns",val:txnCount,sub:"All time",col:"var(--blue)"},
+  ].map(p=>`<div class="analytic-pill">
+    <div class="ap-label">${p.label}</div>
+    <div class="ap-val" style="color:${p.col}">${p.val}</div>
+    <div class="ap-sub">${p.sub}</div>
+  </div>`).join("");
+
+  // Monthly bar (12 months)
+  const months12=last12Months();
+  const mbCtx=document.getElementById("monthlyBarChart").getContext("2d");
   if (monthlyBar) monthlyBar.destroy();
-  monthlyBar = new Chart(mbCtx, {
+  monthlyBar=new Chart(mbCtx,{
     type:"bar",
-    data:{ labels:months.map(m=>m.label),
-      datasets:[
-        { label:"Income",  data:months.map(m=>monthSum(m,"income")),  backgroundColor:"#00c47199", borderRadius:6 },
-        { label:"Expense", data:months.map(m=>monthSum(m,"expense")), backgroundColor:"#ff3b5c99", borderRadius:6 }
-      ]
-    },
-    options:{ plugins:{legend:{labels:{color:"#aaa"}}},
-      scales:{ x:{ticks:{color:"#666"},grid:{color:"#1c1c1c"}},
-               y:{ticks:{color:"#666",callback:v=>"₹"+v},grid:{color:"#1c1c1c"}} },
-      maintainAspectRatio:false }
+    data:{labels:months12.map(m=>m.label),datasets:[
+      {label:"Income",data:months12.map(m=>monthSum(m,"income")),backgroundColor:"#00e67699",borderRadius:6},
+      {label:"Expense",data:months12.map(m=>monthSum(m,"expense")),backgroundColor:"#ff174499",borderRadius:6}
+    ]},
+    options:{plugins:{legend:{labels:{color:"#8899aa"}}},
+      scales:{x:{ticks:{color:"#445566",font:{size:10}},grid:{color:"#1a2230"}},
+              y:{ticks:{color:"#445566",callback:v=>"₹"+v},grid:{color:"#1a2230"}}},maintainAspectRatio:false}
   });
+
   // Category pie
   const catMap={};
   allTransactions.filter(t=>t.type==="expense").forEach(t=>{ catMap[t.category]=(catMap[t.category]||0)+t.amount; });
-  const colours=["#ff6b00","#ff3b5c","#7b6dff","#00c471","#f7c948","#00b4d8","#e040fb"];
-  const cpCtx = document.getElementById("categoryPieChart").getContext("2d");
+  const colours=["#ff6b00","#ff1744","#7c4dff","#00e676","#ffd740","#00b0ff","#e040fb","#ff6d00","#1de9b6"];
+  const cpCtx=document.getElementById("categoryPieChart").getContext("2d");
   if (catPie) catPie.destroy();
-  catPie = new Chart(cpCtx, {
+  catPie=new Chart(cpCtx,{
     type:"pie",
-    data:{ labels:Object.keys(catMap), datasets:[{ data:Object.values(catMap), backgroundColor:colours.slice(0,Object.keys(catMap).length), borderWidth:0 }] },
-    options:{ plugins:{legend:{labels:{color:"#aaa",font:{size:11}}}}, maintainAspectRatio:false }
+    data:{labels:Object.keys(catMap),datasets:[{data:Object.values(catMap),backgroundColor:colours.slice(0,Object.keys(catMap).length),borderWidth:0}]},
+    options:{plugins:{legend:{labels:{color:"#8899aa",font:{size:10}}}},maintainAspectRatio:false}
   });
+
   // Split donut
-  const ti = sum("income"), te = sum("expense");
-  const sdCtx = document.getElementById("splitDonutChart").getContext("2d");
+  const ti=sum("income"),te=sum("expense");
+  const sdCtx=document.getElementById("splitDonutChart").getContext("2d");
   if (splitDonut) splitDonut.destroy();
-  splitDonut = new Chart(sdCtx, {
+  splitDonut=new Chart(sdCtx,{
     type:"doughnut",
-    data:{ labels:["Income","Expense"], datasets:[{ data:[ti||0.001,te||0.001], backgroundColor:["#00c471","#ff3b5c"], borderWidth:0, hoverOffset:8 }] },
-    options:{ cutout:"70%", plugins:{legend:{labels:{color:"#aaa",font:{size:11}}}}, maintainAspectRatio:false }
+    data:{labels:["Income","Expense"],datasets:[{data:[ti||0.001,te||0.001],backgroundColor:["#00e676","#ff1744"],borderWidth:0,hoverOffset:8}]},
+    options:{cutout:"70%",plugins:{legend:{labels:{color:"#8899aa",font:{size:11}}}},maintainAspectRatio:false}
+  });
+
+  // Daily line (last 30 days)
+  const days30=[]; const now=new Date();
+  for (let i=29;i>=0;i--){
+    const d=new Date(now); d.setDate(d.getDate()-i);
+    days30.push(d.toISOString().split("T")[0]);
+  }
+  const dailyExp=days30.map(day=>allTransactions.filter(t=>t.date===day&&t.type==="expense").reduce((s,t)=>s+t.amount,0));
+  const dlCtx=document.getElementById("dailyLineChart").getContext("2d");
+  if (dailyLine) dailyLine.destroy();
+  dailyLine=new Chart(dlCtx,{
+    type:"line",
+    data:{labels:days30.map(d=>d.slice(5)),datasets:[{label:"Daily Expense",data:dailyExp,borderColor:"#ff1744",backgroundColor:"#ff174415",fill:true,tension:.4,pointRadius:3,pointBackgroundColor:"#ff1744"}]},
+    options:{plugins:{legend:{labels:{color:"#8899aa"}}},
+      scales:{x:{ticks:{color:"#445566",font:{size:9},maxTicksLimit:10},grid:{color:"#1a2230"}},
+              y:{ticks:{color:"#445566",callback:v=>"₹"+v},grid:{color:"#1a2230"}}},maintainAspectRatio:false}
+  });
+
+  // Top category bar
+  const topCatCtx=document.getElementById("topCatChart").getContext("2d");
+  if (topCat) topCat.destroy();
+  const sortedCats=Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  topCat=new Chart(topCatCtx,{
+    type:"bar",
+    data:{labels:sortedCats.map(c=>c[0]),datasets:[{label:"Spent",data:sortedCats.map(c=>c[1]),backgroundColor:colours.slice(0,sortedCats.length),borderRadius:6}]},
+    options:{indexAxis:"y",plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:"#445566",callback:v=>"₹"+v},grid:{color:"#1a2230"}},
+              y:{ticks:{color:"#8899aa",font:{size:10}},grid:{color:"#1a2230"}}},maintainAspectRatio:false}
+  });
+
+  // Wallet distribution
+  const wpCtx=document.getElementById("walletPieChart").getContext("2d");
+  if (walletPie) walletPie.destroy();
+  walletPie=new Chart(wpCtx,{
+    type:"doughnut",
+    data:{labels:["Cash in Hand","Bank Account","Savings Jar"],datasets:[{data:[walletBalances.cash||0.001,walletBalances.bank||0.001,walletBalances.savings||0.001],backgroundColor:["#ff6b00","#2979ff","#00e676"],borderWidth:0,hoverOffset:6}]},
+    options:{cutout:"60%",plugins:{legend:{labels:{color:"#8899aa",font:{size:10}}}},maintainAspectRatio:false}
   });
 }
 
 function destroyCharts() {
-  [dashPie,dashBar,monthlyBar,catPie,splitDonut].forEach(c=>{if(c)c.destroy();});
-  dashPie=dashBar=monthlyBar=catPie=splitDonut=null;
+  [dashPie,dashBar,monthlyBar,catPie,splitDonut,dailyLine,topCat,walletPie].forEach(c=>{if(c)c.destroy();});
+  dashPie=dashBar=monthlyBar=catPie=splitDonut=dailyLine=topCat=walletPie=null;
 }
 
-// ─────────────────────────────────────────────────────────
-// PDF DOWNLOAD
-// ─────────────────────────────────────────────────────────
-function downloadPDF() {
-  const {jsPDF} = window.jspdf;
-  const doc = new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
-  const W = doc.internal.pageSize.getWidth();
-  let y = 20;
-
-  // Header band
-  doc.setFillColor(255,107,0);
-  doc.rect(0,0,W,32,"F");
-  doc.setFontSize(18); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold");
-  doc.text("MoneyMind — Finance Report", W/2, 16, {align:"center"});
-  doc.setFontSize(9); doc.setFont("helvetica","normal");
-  doc.text("Generated: "+new Date().toLocaleString("en-IN"), W/2, 26, {align:"center"});
-  y = 44;
-
-  // Summary box
-  const income  = sum("income"), expense = sum("expense"), balance = income-expense;
-  doc.setFillColor(22,22,22); doc.rect(10,y,W-20,28,"F");
-  doc.setFontSize(9); doc.setTextColor(160,160,160); doc.setFont("helvetica","normal");
-  doc.text("Total Income", 18, y+9); doc.text("Total Expense", W/2-18, y+9); doc.text("Net Balance", W-60, y+9);
-  doc.setFontSize(13); doc.setFont("helvetica","bold");
-  doc.setTextColor(0,196,113);  doc.text("Rs."+income.toFixed(2),  18, y+21);
-  doc.setTextColor(255,59,92);  doc.text("Rs."+expense.toFixed(2), W/2-18, y+21);
-  doc.setTextColor(255,107,0);  doc.text("Rs."+balance.toFixed(2), W-60, y+21);
-  y += 38;
-
-  // Table header
-  doc.setFontSize(10); doc.setFont("helvetica","bold"); doc.setTextColor(255,255,255);
-  doc.setFillColor(40,40,40); doc.rect(10,y,W-20,8,"F");
-  doc.text("Date",14,y+5.5); doc.text("Description",40,y+5.5); doc.text("Category",115,y+5.5); doc.text("Type",148,y+5.5); doc.text("Amount",170,y+5.5);
-  y += 12;
-
-  doc.setFontSize(9); doc.setFont("helvetica","normal");
-  allTransactions.forEach((t,i) => {
-    if (y>270){ doc.addPage(); y=20; }
-    if (i%2===0){ doc.setFillColor(18,18,18); doc.rect(10,y-4,W-20,8,"F"); }
-    doc.setTextColor(170,170,170); doc.text(t.date||"",14,y+1);
-    doc.text((t.description||"").substring(0,38),40,y+1);
-    doc.text(t.category||"",115,y+1);
-    if (t.type==="income"){ doc.setTextColor(0,196,113); doc.text("Income",148,y+1); }
-    else                  { doc.setTextColor(255,59,92);  doc.text("Expense",148,y+1); }
-    doc.setTextColor(220,220,220);
-    doc.text((t.type==="income"?"+":"-")+"Rs."+(t.amount||0).toFixed(2),170,y+1);
-    y += 8;
-  });
-
-  doc.setFontSize(8); doc.setTextColor(100,100,100); doc.setFont("helvetica","italic");
-  doc.text("MoneyMind — Personal Finance Tracker", W/2, 290, {align:"center"});
-
-  const label = new Date().toLocaleString("en-IN",{month:"long",year:"numeric"}).replace(" ","-");
-  doc.save("MoneyMind-Report-"+label+".pdf");
-  showToast("PDF downloaded!", "success");
+// ═══════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════
+function updateLockedCount() {
+  const c=allTransactions.filter(t=>t.locked).length;
+  const el=document.getElementById("lockedTxnCount");
+  if (el) el.textContent=c+" transaction"+(c!==1?"s":"")+" locked";
 }
 
-// ─────────────────────────────────────────────────────────
-// PIN LOCK
-// ─────────────────────────────────────────────────────────
-let pinBuf = "";
+function clearAllData() {
+  const locked=allTransactions.filter(t=>t.locked);
+  const unlocked=allTransactions.filter(t=>!t.locked);
+  if (!unlocked.length){ showToast("No unlocked transactions to delete.","info"); return; }
+  if (!confirm(`Delete ${unlocked.length} unlocked transaction(s)? Locked ones (${locked.length}) will be kept.`)) return;
+  allTransactions=locked;
+  saveTxns(); renderAll();
+  showToast("Deleted "+unlocked.length+" unlocked transactions. "+locked.length+" locked remain.","success");
+}
 
-function pinInput(d) {
-  if (pinBuf.length>=4) return;
-  pinBuf += d;
-  updatePinDots();
-}
-function pinClear() {
-  pinBuf = pinBuf.slice(0,-1);
-  updatePinDots();
-  document.getElementById("pinError").classList.add("hidden");
-}
-function updatePinDots() {
-  document.querySelectorAll("#pinDots span").forEach((s,i)=>s.classList.toggle("filled",i<pinBuf.length));
-}
+// ═══════════════════════════════════════════════════
+// PIN
+// ═══════════════════════════════════════════════════
+let pinBuf="";
+function pinInput(d){ if(pinBuf.length>=4)return; pinBuf+=d; updatePinDots(); if(pinBuf.length===4)setTimeout(pinSubmit,150); }
+function pinClear(){ pinBuf=pinBuf.slice(0,-1); updatePinDots(); document.getElementById("pinError").classList.add("hidden"); }
+function updatePinDots(){ document.querySelectorAll("#pinDots span").forEach((s,i)=>s.classList.toggle("filled",i<pinBuf.length)); }
 function pinSubmit() {
-  const saved = localStorage.getItem("mm_pin_"+(currentUser?.uid||""));
-  if (pinBuf===saved) { document.getElementById("pinScreen").classList.add("hidden"); initApp(); }
+  const saved=localStorage.getItem("mm_pin_"+(currentUser?.uid||""));
+  if (pinBuf===saved){ document.getElementById("pinScreen").classList.add("hidden"); initApp(); }
   else { document.getElementById("pinError").classList.remove("hidden"); pinBuf=""; updatePinDots(); }
 }
-
 function togglePinSetting() {
-  const on = document.getElementById("pinToggle").checked;
+  const on=document.getElementById("pinToggle").checked;
   document.getElementById("pinSetup").classList.toggle("hidden",!on);
-  if (!on) { localStorage.removeItem("mm_pin_"+currentUser.uid); showToast("PIN lock disabled."); }
+  if (!on){ localStorage.removeItem("mm_pin_"+currentUser.uid); showToast("PIN lock disabled."); }
 }
 function savePin() {
-  const p = document.getElementById("newPin").value.trim();
+  const p=document.getElementById("newPin").value.trim();
   if (!/^\d{4}$/.test(p)){ showToast("Enter exactly 4 digits.","error"); return; }
-  localStorage.setItem("mm_pin_"+currentUser.uid, p);
-  showToast("PIN saved!","success");
+  localStorage.setItem("mm_pin_"+currentUser.uid,p); showToast("PIN saved! 🔐","success");
 }
 function removePin() {
   localStorage.removeItem("mm_pin_"+currentUser.uid);
@@ -1157,48 +1668,92 @@ function removePin() {
   showToast("PIN removed.","success");
 }
 
-// ─────────────────────────────────────────────────────────
-// CLEAR ALL DATA
-// ─────────────────────────────────────────────────────────
-function clearAllData() {
-  if (!confirm("Delete ALL transactions? Cannot be undone.")) return;
-  allTransactions = [];
-  saveTxns();
-  renderAll();
-  showToast("All data cleared.","success");
+// ═══════════════════════════════════════════════════
+// PDF REPORT
+// ═══════════════════════════════════════════════════
+function downloadPDF() {
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const W=doc.internal.pageSize.getWidth();
+  let y=20;
+  doc.setFillColor(255,107,0); doc.rect(0,0,W,34,"F");
+  doc.setFontSize(20); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold");
+  doc.text("MoneyMind Pro — Finance Report",W/2,15,{align:"center"});
+  doc.setFontSize(9); doc.setFont("helvetica","normal");
+  doc.text("Generated: "+new Date().toLocaleString("en-IN")+" | User: "+(currentUser?.name||""),W/2,27,{align:"center"});
+  y=46;
+
+  const income=sum("income"),expense=sum("expense"),balance=income-expense;
+  doc.setFillColor(20,20,30); doc.rect(10,y,W-20,30,"F");
+  doc.setFontSize(9); doc.setTextColor(150,150,170); doc.setFont("helvetica","normal");
+  doc.text("Total Income",16,y+9); doc.text("Total Expense",W/2-16,y+9); doc.text("Net Balance",W-58,y+9);
+  doc.text("Cash Wallet",16,y+22); doc.text("Bank Balance",W/2-16,y+22); doc.text("Savings",W-58,y+22);
+  doc.setFontSize(12); doc.setFont("helvetica","bold");
+  doc.setTextColor(0,230,118);  doc.text("Rs."+income.toFixed(2),16,y+17);
+  doc.setTextColor(255,23,68);  doc.text("Rs."+expense.toFixed(2),W/2-16,y+17);
+  doc.setTextColor(255,107,0);  doc.text("Rs."+balance.toFixed(2),W-58,y+17);
+  doc.setTextColor(41,121,255); doc.text("Rs."+walletBalances.cash.toFixed(2),16,y+28);
+  doc.setTextColor(41,121,255); doc.text("Rs."+walletBalances.bank.toFixed(2),W/2-16,y+28);
+  doc.setTextColor(0,230,118);  doc.text("Rs."+walletBalances.savings.toFixed(2),W-58,y+28);
+  y+=40;
+
+  doc.setFontSize(10); doc.setFont("helvetica","bold"); doc.setTextColor(255,255,255);
+  doc.setFillColor(30,40,55); doc.rect(10,y,W-20,8,"F");
+  doc.text("Date",14,y+5.5); doc.text("Description",40,y+5.5); doc.text("Category",115,y+5.5); doc.text("Type",148,y+5.5); doc.text("Amount",168,y+5.5); doc.text("🔒",192,y+5.5);
+  y+=12;
+  doc.setFontSize(8.5); doc.setFont("helvetica","normal");
+  allTransactions.forEach((t,i)=>{
+    if (y>275){ doc.addPage(); y=20; }
+    if (i%2===0){ doc.setFillColor(16,20,28); doc.rect(10,y-4,W-20,8,"F"); }
+    doc.setTextColor(150,160,180); doc.text(t.date||"",14,y+1);
+    doc.text((t.description||"").substring(0,36),40,y+1);
+    doc.text((t.category||"").substring(0,16),115,y+1);
+    if (t.type==="income"){ doc.setTextColor(0,230,118); doc.text("Income",148,y+1); }
+    else { doc.setTextColor(255,23,68); doc.text("Expense",148,y+1); }
+    doc.setTextColor(220,225,235);
+    doc.text((t.type==="income"?"+":"-")+"Rs."+(t.amount||0).toFixed(2),168,y+1);
+    doc.setTextColor(255,107,0); doc.text(t.locked?"L":"",193,y+1);
+    y+=8;
+  });
+  doc.setFontSize(8); doc.setTextColor(80,90,110); doc.setFont("helvetica","italic");
+  doc.text("MoneyMind Pro — Personal Finance Tracker",W/2,292,{align:"center"});
+  const label=new Date().toLocaleString("en-IN",{month:"long",year:"numeric"}).replace(" ","-");
+  doc.save("MoneyMind-Pro-Report-"+label+".pdf");
+  showToast("PDF downloaded! 📄","success");
 }
 
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 // UTILITIES
-// ─────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════
 function sum(type){ return allTransactions.filter(t=>t.type===type).reduce((s,t)=>s+t.amount,0); }
 function formatINR(n){ return "₹"+(n||0).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2}); }
 function formatDate(str){
   if (!str) return "";
   const [y,m,d]=str.split("-");
-  const mn=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  return `${parseInt(d)} ${mn[parseInt(m)-1]} ${y}`;
+  return `${parseInt(d)} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(m)-1]} ${y}`;
 }
 function todayStr(){ return new Date().toISOString().split("T")[0]; }
-function last6Months() {
+function last6Months(){
   const res=[]; const now=new Date();
   for (let i=5;i>=0;i--){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1);
-    res.push({ key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`, label:d.toLocaleString("en-IN",{month:"short"}) });
+    res.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`,label:d.toLocaleString("en-IN",{month:"short"})});
   }
   return res;
 }
-function last12Months() {
+function last12Months(){
   const res=[]; const now=new Date();
   for (let i=11;i>=0;i--){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1);
-    res.push({ key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`, label:d.toLocaleString("en-IN",{month:"long",year:"numeric"}) });
+    res.push({key:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`,label:d.toLocaleString("en-IN",{month:"short",year:"2-digit"})});
   }
   return res;
 }
 function monthSum(mo,type){ return allTransactions.filter(t=>t.type===type&&t.date&&t.date.startsWith(mo.key)).reduce((s,t)=>s+t.amount,0); }
 function showErr(el,msg){ el.textContent=msg; el.classList.remove("hidden"); }
 function esc(str){ return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function closeModalOutside(e,id,fn){ if(e.target.id===id) fn(); }
 
 let toastTimer;
 function showToast(msg,type="") {
@@ -1206,9 +1761,8 @@ function showToast(msg,type="") {
   t.textContent=msg; t.className="toast"+(type?" "+type:"");
   t.classList.remove("hidden");
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.add("hidden"),3000);
+  toastTimer=setTimeout(()=>t.classList.add("hidden"),3200);
 }
-
 </script>
 </body>
 </html>
